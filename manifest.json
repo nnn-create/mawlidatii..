@@ -1,0 +1,42 @@
+{
+  "name": "نظام مولدتي",
+  "short_name": "مولدتي",
+  "description": "نظام إدارة المولدات الأهلية - إدارة المشتركين والوصولات والمصاريف",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f2d1e",
+  "theme_color": "#1a6b3c",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["business", "utilities", "finance"],
+  "icons": [
+    { "src": "icon-72x72.png",   "sizes": "72x72",   "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-96x96.png",   "sizes": "96x96",   "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-128x128.png", "sizes": "128x128", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-144x144.png", "sizes": "144x144", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-152x152.png", "sizes": "152x152", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-256x256.png", "sizes": "256x256", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-384x384.png", "sizes": "384x384", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable any" },
+    { "src": "icon.svg",         "sizes": "any",     "type": "image/svg+xml" }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "المشتركون",
+      "short_name": "مشتركون",
+      "description": "عرض قائمة المشتركين",
+      "url": "./index.html#subscribers",
+      "icons": [{ "src": "icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "إصدار وصل",
+      "short_name": "وصل",
+      "description": "إصدار وصل جديد",
+      "url": "./index.html#receipts",
+      "icons": [{ "src": "icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}

@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مولدتي">
+<meta name="application-name" content="مولدتي">
+<meta name="theme-color" content="#1a6b3c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2d1e" media="(prefers-color-scheme: dark)">
+<meta name="description" content="نظام إدارة المولدات الأهلية - إدارة المشتركين والوصولات والمصاريف">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180x180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>نظام مولدتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--pr:#1a6b3c;--prl:#2d9b5a;--prd:#0f4526;--ac:#f5a623;--dn:#e53e3e;--wn:#dd6b20;--in:#2b6cb0;--bg:#f0f4f8;--ca:#fff;--sb:#0f2d1e;--st:#a8d5b9;--tx:#1a202c;--tm:#718096;--bd:#e2e8f0;--sh:0 4px 20px rgba(0,0,0,.08);--shl:0 8px 40px rgba(0,0,0,.12);--r:12px;--rs:8px}
+[data-theme=dark]{--bg:#0f172a;--ca:#1e293b;--sb:#020d06;--st:#6ee7b7;--tx:#f1f5f9;--tm:#94a3b8;--bd:#334155;--sh:0 4px 20px rgba(0,0,0,.3);--shl:0 8px 40px rgba(0,0,0,.5);--pr:#22c55e;--prl:#4ade80;--prd:#166534}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;transition:background .3s,color .3s}
+/* ===== POPUP MENU ===== */
+.main{margin:0;flex:1;min-height:100vh}
+.topbar{background:var(--ca);padding:0 16px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:200;transition:background .3s;box-shadow:var(--sh)}
+
+/* Menu trigger button */
+.menu-trigger{display:flex;align-items:center;gap:10px;padding:7px 14px;background:var(--sb);border-radius:var(--rs);cursor:pointer;border:none;transition:all .2s;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700}
+.menu-trigger:hover{background:var(--prd);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.menu-trigger-logo{width:28px;height:28px;background:var(--prl);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+
+/* Overlay */
+.menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:299;display:none;backdrop-filter:blur(3px)}
+.menu-overlay.open{display:block}
+
+/* Popup panel */
+.sidebar{position:fixed;top:70px;right:16px;width:300px;max-height:calc(100vh - 90px);background:var(--sb);border-radius:var(--r);z-index:300;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);overflow:hidden;transform:scale(0.92) translateY(-10px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s ease;transform-origin:top right}
+.sidebar.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+
+/* Logo area inside popup */
+.slogo{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.slogo-ic{width:38px;height:38px;background:var(--prl);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.slogo-tx{color:#fff;font-size:16px;font-weight:800}.slogo-sub{color:var(--st);font-size:10px}
+
+/* Nav items */
+.snav{flex:1;padding:10px 10px;overflow-y:auto}
+.snav::-webkit-scrollbar{width:3px}.snav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+.snt{color:rgba(168,213,185,.45);font-size:9px;font-weight:700;letter-spacing:1px;padding:5px 10px 3px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rs);cursor:pointer;transition:all .2s;color:var(--st);font-size:13px;font-weight:500;margin-bottom:1px}
+.ni:hover{background:rgba(255,255,255,.08);color:#fff;padding-right:16px}
+.ni.active{background:var(--pr);color:#fff;box-shadow:0 2px 8px rgba(26,107,60,.4)}
+.ni .ic{font-size:16px;min-width:20px;text-align:center}
+.nbadge{margin-right:auto;background:var(--dn);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;min-width:18px;text-align:center}
+
+/* User footer */
+.sfooter{padding:10px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.ucard{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(255,255,255,.06);border-radius:var(--rs)}
+.uav{width:32px;height:32px;background:var(--prl);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0}
+
+/* Arrow indicator */
+.menu-arrow{margin-right:auto;font-size:10px;opacity:.6;transition:transform .2s}
+.menu-trigger.open .menu-arrow{transform:rotate(180deg)}
+.content{padding:24px}
+.page{display:none}.page.active{display:block}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.bp{background:var(--pr);color:#fff}.bp:hover{background:var(--prl);transform:translateY(-1px)}
+.bo{background:transparent;color:var(--pr);border:2px solid var(--pr)}.bo:hover{background:var(--pr);color:#fff}
+.bd_{background:var(--dn);color:#fff}.bd_:hover{background:#c53030}
+.bw{background:#25D366;color:#fff}.bw:hover{background:#128C7E}
+.bdk{background:linear-gradient(135deg,#1a1f71,#2563eb);color:#fff}
+.bic{padding:8px;border-radius:var(--rs);background:var(--bg);border:1px solid var(--bd);cursor:pointer;font-size:16px;color:var(--tx)}
+.bic:hover{background:var(--bd)}
+.bsm{padding:5px 10px;font-size:11px}.bxs{padding:3px 7px;font-size:10px}
+.card{background:var(--ca);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:20px;transition:background .3s}
+.ch{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:15px;font-weight:700}
+.cb{padding:20px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.sc{background:var(--ca);border-radius:var(--r);padding:18px;box-shadow:var(--sh);border-right:4px solid transparent;transition:transform .2s}
+.sc:hover{transform:translateY(-2px)}
+.sc.cg{border-color:var(--pr)}.sc.co{border-color:var(--ac)}.sc.cr{border-color:var(--dn)}.sc.cb{border-color:var(--in)}
+.sl{font-size:11px;color:var(--tm);margin-bottom:6px}.sv{font-size:24px;font-weight:900;line-height:1}.ss{font-size:11px;color:var(--tm);margin-top:4px}.si{font-size:26px;float:left}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--bg);padding:10px 14px;text-align:right;font-size:11px;font-weight:700;color:var(--tm);border-bottom:2px solid var(--bd);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .15s}
+tbody tr:hover{background:var(--bg)}
+tbody td{padding:10px 14px;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bg_{background:#c6f6d5;color:#276749}.br{background:#fed7d7;color:#9b2c2c}.bo_{background:#feebc8;color:#9c4221}.bb{background:#bee3f8;color:#2a4365}.bgr{background:var(--bd);color:var(--tm)}
+.fg{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--tx);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--bd);border-radius:var(--rs);font-family:'Cairo',sans-serif;font-size:13px;color:var(--tx);background:var(--ca);transition:border-color .2s,background .3s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pr)}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.mo.open{display:flex}
+.md{background:var(--ca);border-radius:var(--r);width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shl);animation:su .25s ease}
+@keyframes su{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mh{padding:18px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.mt{font-size:16px;font-weight:800}
+.mc{width:30px;height:30px;border-radius:6px;border:none;background:var(--bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.mb{padding:20px 22px}
+.mf{padding:14px 22px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end}
+.fb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.sw{position:relative;flex:1;max-width:300px}
+.sw input{padding-right:38px;margin:0}
+.sic{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--tm);font-size:14px;pointer-events:none}
+.ssm{width:auto;padding:8px 12px;margin:0}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--bd);margin-bottom:20px}
+.tab{padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;color:var(--tm)}
+.tab.active{color:var(--pr);border-color:var(--pr)}
+.twrap{position:fixed;bottom:20px;left:20px;z-index:9999;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--tx);color:var(--ca);padding:10px 18px;border-radius:var(--rs);font-size:12px;font-weight:500;box-shadow:var(--shl);animation:fu .3s ease;min-width:200px}
+.tok{background:#1a6b3c}.terr{background:var(--dn)}.twn{background:var(--wn)}
+@keyframes fu{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.empty{text-align:center;padding:40px 20px;color:var(--tm)}
+.eic{font-size:48px;margin-bottom:12px}
+.prg{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.pf{height:100%;border-radius:4px;transition:width .6s}
+.ib{background:#ebf8ff;border:1px solid #90cdf4;border-radius:var(--rs);padding:10px 14px;font-size:12px;color:#2a4365;display:flex;align-items:center;gap:6px;margin-bottom:12px}
+[data-theme=dark] .ib{background:#1e3a5f;border-color:#2b6cb0;color:#90cdf4}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.tg{background:#fffbeb;color:#92400e;border:1px solid #f6d860}
+.tr_{background:#f0fff4;color:#276749;border:1px solid #9ae6b4}
+.tc{background:#ebf8ff;color:#2a4365;border:1px solid #90cdf4}
+.ts{background:var(--bg);color:var(--tm);border:1px solid var(--bd)}
+[data-theme=dark] .tg{background:#3d2e00;color:#f6d860}
+[data-theme=dark] .tr_{background:#0a2e1a;color:#4ade80}
+[data-theme=dark] .tc{background:#0a1e3d;color:#90cdf4}
+.bar-item{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.bar-track{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s ease}
+.subhero{background:linear-gradient(135deg,var(--prd),var(--pr),var(--prl));border-radius:var(--r);padding:24px 28px;margin-bottom:20px;color:#fff;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden}
+.subhero::before{content:'⚡';position:absolute;left:20px;top:50%;transform:translateY(-50%);font-size:100px;opacity:.06}
+.av-lg{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border:3px solid rgba(255,255,255,.35);flex-shrink:0}
+.amp-cir{display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#ffc658);font-size:20px;font-weight:900;color:#fff;box-shadow:0 4px 16px rgba(245,166,35,.4);line-height:1.1}
+.amp-cir span{font-size:8px;font-weight:600;opacity:.9}
+.stc{border-radius:var(--rs);padding:16px 20px;display:flex;align-items:center;gap:14px;border:2px solid transparent}
+.stok{background:#f0fff4;border-color:#9ae6b4}
+.stno{background:#fff5f5;border-color:#feb2b2}
+.stpt{background:#fffbeb;border-color:#f6e05e}
+.stdt{background:#fff5f5;border-color:#fc8181}
+[data-theme=dark] .stok{background:#0a2e1a;border-color:#166534}
+[data-theme=dark] .stno{background:#3d0a0a;border-color:#9b2c2c}
+[data-theme=dark] .stpt{background:#3d2e00;border-color:#92400e}
+[data-theme=dark] .stdt{background:#3d0a0a;border-color:#9b2c2c}
+.di-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.di{background:var(--ca);border-radius:var(--rs);padding:14px 16px;box-shadow:var(--sh)}
+.dil{font-size:10px;color:var(--tm);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.div_{font-size:15px;font-weight:700}
+.hi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.hi:last-child{border:none}
+.hd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bkbtn{display:inline-flex;align-items:center;gap:6px;color:var(--pr);font-weight:600;font-size:13px;cursor:pointer;margin-bottom:14px;background:none;border:none;font-family:'Cairo',sans-serif;padding:4px 0}
+.cb-row{display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rs);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;border:none;font-family:'Cairo',sans-serif}
+.cc{background:#ebf8ff;color:#2b6cb0}.cc:hover{background:#2b6cb0;color:#fff}
+.cw{background:#f0fff4;color:#276749}.cw:hover{background:#25D366;color:#fff}
+.cs{background:#faf5ff;color:#553c9a}.cs:hover{background:#553c9a;color:#fff}
+.pmc{border:2px solid var(--bd);border-radius:var(--rs);padding:12px 14px;cursor:pointer;transition:all .2s;background:var(--ca)}
+.pmc:hover{border-color:var(--pr);background:var(--bg);transform:translateY(-2px)}
+.pmc.sel{border-color:var(--pr);box-shadow:0 0 0 3px rgba(26,107,60,.15)}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes bIn{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.1)}80%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}
+.receipt{background:#fff;border:2px dashed #e2e8f0;border-radius:var(--r);padding:22px;max-width:380px;margin:0 auto}
+
+/* ===== PAGE TRANSITIONS + SWIPE ===== */
+.content{padding:24px;overflow-x:hidden;position:relative}
+.page{display:none;animation:none}
+.page.active{display:block}
+.page.slide-in-right{animation:slideInRight .28s cubic-bezier(.25,.46,.45,.94) forwards}
+.page.slide-in-left{animation:slideInLeft .28s cubic-bezier(.25,.46,.45,.94) forwards}
+.page.slide-out-right{animation:slideOutRight .22s ease forwards}
+.page.slide-out-left{animation:slideOutLeft .22s ease forwards}
+@keyframes slideInRight{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideInLeft{from{transform:translateX(-60px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOutRight{from{transform:translateX(0);opacity:1}to{transform:translateX(60px);opacity:0}}
+@keyframes slideOutLeft{from{transform:translateX(0);opacity:1}to{transform:translateX(-60px);opacity:0}}
+
+/* Swipe indicator */
+.swipe-hint{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:6px 16px;border-radius:20px;font-size:11px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:500;white-space:nowrap}
+.swipe-hint.show{opacity:1}
+.rl{text-align:center;font-size:22px;font-weight:900;color:#1a6b3c}
+.rdiv{border:none;border-top:2px dashed #e2e8f0;margin:10px 0}
+.rrow{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px dotted #e2e8f0}
+.rrow:last-child{border:none}
+.rtot{text-align:center;font-size:18px;font-weight:900;color:#1a6b3c;margin-top:10px}
+.rbar{text-align:center;margin-top:8px;font-size:10px;color:#999;letter-spacing:3px}
+.nfmt{display:flex;background:var(--bg);border-radius:20px;padding:3px;border:1px solid var(--bd)}
+.nfmt button{padding:3px 10px;border-radius:16px;border:none;font-family:'Cairo',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:var(--tm)}
+.nfmt button.active{background:var(--pr);color:#fff}
+.dktog{width:44px;height:24px;background:var(--bd);border-radius:12px;cursor:pointer;position:relative;border:none;transition:background .3s}
+.dktog::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;transition:transform .3s}
+[data-theme=dark] .dktog{background:var(--pr)}
+[data-theme=dark] .dktog::after{transform:translateX(-20px)}
+.pcalc{background:linear-gradient(135deg,var(--prd),var(--pr));border-radius:var(--r);padding:22px;color:#fff;margin-bottom:20px}
+.cinput{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff;border-radius:var(--rs);padding:10px 14px;font-size:20px;font-weight:900;width:200px;font-family:'Cairo',sans-serif;text-align:center}
+.cinput::placeholder{color:rgba(255,255,255,.5)}
+.cinput:focus{outline:none;border-color:rgba(255,255,255,.7)}
+.cres{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:var(--rs);padding:12px 16px;margin-top:10px;flex-wrap:wrap}
+.xl-zone{border:3px dashed var(--bd);border-radius:var(--r);padding:32px 20px;text-align:center;cursor:pointer;transition:all .3s;background:var(--bg)}
+.xl-zone:hover,.xl-zone.drag{border-color:var(--pr);background:#f0fff4}
+[data-theme=dark] .xl-zone:hover,[data-theme=dark] .xl-zone.drag{background:#0a2e1a}
+.xl-zone input[type=file]{display:none}
+.tog-sw{position:relative;display:inline-block;width:44px;height:24px}
+.tog-sw input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:var(--bd);transition:.3s;border-radius:24px}
+.tog-sl:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:white;transition:.3s;border-radius:50%}
+.tog-sw input:checked+.tog-sl{background:var(--pr)}
+.tog-sw input:checked+.tog-sl:before{transform:translateX(20px)}
+
+.map-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;align-items:center}
+.map-lbl{font-size:13px;font-weight:600;color:var(--pr);background:var(--bg);padding:6px 12px;border-radius:var(--rs)}
+@media(max-width:900px){.sgrid{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:600px){.sgrid{grid-template-columns:1fr 1fr}.sidebar{width:280px;right:8px;top:68px}}
+@media(max-width:400px){.sidebar{width:calc(100vw - 16px)}}
+@media(max-width:560px){.sgrid{grid-template-columns:1fr}}
+@media print{.sidebar,.topbar,.btn,.mo{display:none!important}.main{margin:0}.receipt{border:1px solid #000}}
+</style>
+</head>
+<body>
+<!-- Menu Overlay -->
+<div class="menu-overlay" id="menu-overlay" onclick="closeMenu()"></div>
+
+<!-- Popup Sidebar -->
+<div class="sidebar" id="sidebar">
+  <!-- Logo Header -->
+  <div class="slogo">
+    <div class="slogo-ic">⚡</div>
+    <div style="flex:1"><div class="slogo-tx">مولدتي</div><div class="slogo-sub">نظام إدارة المولدات</div></div>
+    <button onclick="closeMenu()" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>
+  </div>
+
+  <nav class="snav">
+    <div class="snt">الرئيسية</div>
+    <div class="ni active" onclick="go('dashboard');closeMenu()"><span class="ic">📊</span>لوحة التحكم</div>
+
+    <div class="snt" style="margin-top:8px">المشتركون</div>
+    <div class="ni" onclick="go('subscribers');closeMenu()"><span class="ic">👥</span>المشتركون<span class="nbadge" id="nb-s">0</span></div>
+    <div class="ni" onclick="go('receipts');closeMenu()"><span class="ic">🧾</span>الوصولات</div>
+    <div class="ni" onclick="go('debts');closeMenu()"><span class="ic">⚠️</span>الديون<span class="nbadge" id="nb-d">0</span></div>
+
+    <div class="snt" style="margin-top:8px">المالية</div>
+    <div class="ni" onclick="go('expenses');closeMenu()"><span class="ic">💸</span>المصاريف</div>
+    <div class="ni" onclick="go('reports');closeMenu()"><span class="ic">📈</span>التقارير</div>
+
+    <div class="snt" style="margin-top:8px">الإدارة</div>
+    <div class="ni" onclick="go('pricing');closeMenu()"><span class="ic">💰</span>التسعيرة والأمبيرات</div>
+    <div class="ni" onclick="go('import');closeMenu()"><span class="ic">📥</span>استيراد مشتركين</div>
+    <div class="ni" onclick="go('accountants');closeMenu()"><span class="ic">👤</span>المحاسبون</div>
+    <div class="ni" onclick="go('notifications');closeMenu()"><span class="ic">🔔</span>الإشعارات<span class="nbadge" id="nb-n">0</span></div>
+    <div class="ni" onclick="go('settings');closeMenu()"><span class="ic">⚙️</span>الإعدادات</div>
+  </nav>
+
+  <div class="sfooter">
+    <div class="ucard">
+      <div class="uav" id="uav">م</div>
+      <div>
+        <div style="color:#fff;font-size:12px;font-weight:600" id="uname">صاحب المولدة</div>
+        <div style="color:var(--st);font-size:10px">مدير النظام</div>
+      </div>
+      <div style="margin-right:auto;color:var(--st);font-size:10px;text-align:center">
+        <div id="nb-n-footer" style="background:var(--dn);color:#fff;border-radius:10px;padding:2px 7px;font-size:10px;font-weight:700;display:none">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+<div class="topbar">
+  <!-- LEFT: Page title + quick add -->
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="font-size:17px;font-weight:800;color:var(--tx)" id="ptitle">لوحة التحكم</div>
+  </div>
+
+  <!-- RIGHT: Controls + Menu trigger -->
+  <div style="display:flex;align-items:center;gap:8px">
+    <!-- Number format -->
+    <div class="nfmt"><button id="far" class="active" onclick="setFmt('ar')">١٢٣</button><button id="fen" onclick="setFmt('en')">123</button></div>
+    <!-- Dark mode -->
+    <button class="dktog" id="dktog" onclick="toggleDark()" title="الوضع الداكن"></button>
+    <!-- Notifications -->
+    <button class="bic" onclick="go('notifications');closeMenu()" style="position:relative">
+      🔔
+      <span id="notif-dot" style="display:none;position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--dn);border-radius:50%;border:2px solid var(--ca)"></span>
+    </button>
+    <!-- Quick add -->
+    <button class="btn bp bsm" onclick="go('subscribers');closeMenu();setTimeout(()=>om('m-addsub'),100)">➕</button>
+    <!-- ★ MENU TRIGGER - top right ★ -->
+    <button class="menu-trigger" id="menu-btn" onclick="toggleMenu()">
+      <div class="menu-trigger-logo">⚡</div>
+      <span style="font-size:12px">مولدتي</span>
+      <span class="menu-arrow">▾</span>
+    </button>
+  </div>
+</div>
+<div class="content">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="sgrid">
+    <div class="sc cg"><div class="si">👥</div><div class="sl">المشتركون</div><div class="sv" id="ds-tot">0</div><div class="ss">مشترك</div></div>
+    <div class="sc co"><div class="si">✅</div><div class="sl">إيرادات الشهر</div><div class="sv" id="ds-rev">0</div><div class="ss">دينار</div></div>
+    <div class="sc cr"><div class="si">⚠️</div><div class="sl">ديون غير مسددة</div><div class="sv" id="ds-dbt">0</div><div class="ss">دينار</div></div>
+    <div class="sc cb"><div class="si">💸</div><div class="sl">مصاريف الشهر</div><div class="sv" id="ds-exp">0</div><div class="ss">دينار</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">حالة الدفع هذا الشهر</span></div><div class="cb" id="d-chart"></div></div>
+    <div class="card"><div class="ch"><span class="ct">آخر الوصولات</span></div><div id="d-recs" style="padding:0"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">غير المدفوعين</span><button class="btn bo bsm" onclick="go('debts')">عرض الكل</button></div><div id="d-unpaid" style="padding:0"></div></div>
+    <div class="card"><div class="ch"><span class="ct">الملخص المالي</span></div><div class="cb" id="d-fin"></div></div>
+  </div>
+</div>
+
+<!-- SUBSCRIBERS -->
+<div class="page" id="page-subscribers">
+  <div class="fb">
+    <div class="sw"><span class="sic">🔍</span><input type="text" placeholder="ابحث بالاسم أو الهاتف..." id="sub-q" oninput="rSubs()"></div>
+    <select class="ssm" id="sub-ft" onchange="rSubs()"><option value="">كل الأنواع</option><option>ذهبي</option><option>سكني</option><option>تجاري</option><option>عادي</option></select>
+    <select class="ssm" id="sub-fs" onchange="rSubs()"><option value="">كل الحالات</option><option>واصل</option><option>غير واصل</option><option>جزئي</option><option>عليه دين</option></select>
+    <button class="btn bp" onclick="om('m-addsub')">➕ مشترك جديد</button>
+    <button class="btn bo" onclick="go('import')">📥 استيراد Excel</button>
+    <button class="btn" style="background:#0f4526;color:#fff" onclick="exportSubsExcel()">📤 تصدير Excel</button>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">قائمة المشتركين</span><span id="sub-lbl" style="font-size:12px;color:var(--tm)"></span></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>المشترك</th><th>الهاتف والتواصل</th><th>العنوان</th><th>الأمبيرات</th><th>النوع</th><th>الاشتراك/شهر</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="sub-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- SUBSCRIBER DETAIL -->
+<div class="page" id="page-sub-detail">
+  <button class="bkbtn" onclick="goBack()">← رجوع</button>
+  <div class="subhero"><div class="av-lg" id="d-av">م</div>
+    <div style="flex:1"><div style="font-size:22px;font-weight:900;margin-bottom:4px" id="d-nm">—</div><div style="display:flex;gap:14px;flex-wrap:wrap;opacity:.85;font-size:12px" id="d-meta"></div></div>
+    <div class="amp-cir"><span id="d-amp">0</span><span>أمبير</span></div>
+  </div>
+  <div class="g2" style="margin-bottom:20px">
+    <div id="d-stcard"></div>
+    <div class="card"><div class="ch"><span class="ct">📞 التواصل</span></div><div class="cb"><div style="font-size:20px;font-weight:800;margin-bottom:14px" id="d-ph">—</div><div class="cb-row" id="d-cont"></div></div></div>
+  </div>
+  <div class="di-grid" id="d-info"></div>
+  <div class="g2">
+    <div class="card"><div class="ch"><span class="ct">🧾 سجل الوصولات</span><span id="d-rct" style="font-size:12px;color:var(--tm)"></span></div><div style="padding:0 20px" id="d-reclist"></div></div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><div class="ch"><span class="ct">⚡ إجراءات سريعة</span></div><div class="cb" style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn bp" id="db-rec">🧾 إصدار وصل</button>
+        <button class="btn bdk" id="db-pay">💳 دفع إلكتروني</button>
+        <button class="btn bw" id="db-wa">📲 تذكير واتساب</button>
+        <button class="btn bo" id="db-edit">✏️ تعديل البيانات</button>
+        <button class="btn bd_" id="db-del">🗑️ حذف المشترك</button>
+      </div></div>
+      <div class="card"><div class="ch"><span class="ct">💰 الملخص المالي</span></div><div class="cb" id="d-findet"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPTS -->
+<div class="page" id="page-receipts">
+  <div class="fb">
+    <div class="sw"><span class="sic">🔍</span><input type="text" placeholder="ابحث..." id="rec-q" oninput="rRecs()"></div>
+    <input type="month" class="ssm" id="rec-fm" onchange="rRecs()">
+    <button class="btn bp" onclick="om('m-addrec')">➕ وصل جديد</button>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">سجل الوصولات</span><span id="rec-lbl" style="font-size:12px;color:var(--tm)"></span></div>
+    <div class="tw"><table><thead><tr><th>رقم الوصل</th><th>المشترك</th><th>المبلغ</th><th>الشهر</th><th>طريقة الدفع</th><th>المحاسب</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody id="rec-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- DEBTS -->
+<div class="page" id="page-debts">
+  <div class="fb">
+    <div class="sw"><span class="sic">🔍</span><input type="text" placeholder="ابحث..." id="dbt-q" oninput="rDebts()"></div>
+    <button class="btn bw" onclick="notifyAll()">📲 تنبيه الكل</button>
+  </div>
+  <div class="sgrid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="sc cr"><div class="si">👥</div><div class="sl">عدد المتأخرين</div><div class="sv" id="dc-cnt">0</div></div>
+    <div class="sc co"><div class="si">💰</div><div class="sl">إجمالي الديون</div><div class="sv" id="dc-tot">0</div><div class="ss">دينار</div></div>
+    <div class="sc cb"><div class="si">📅</div><div class="sl">أقدم متأخر</div><div class="sv" id="dc-old" style="font-size:14px">—</div></div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">قائمة الديون</span></div>
+    <div class="tw"><table><thead><tr><th>المشترك</th><th>الهاتف</th><th>المستحق</th><th>الحالة</th><th>النوع</th><th>الأمبيرات</th><th>إجراءات</th></tr></thead><tbody id="dbt-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div class="page" id="page-expenses">
+  <div class="fb">
+    <input type="month" class="ssm" id="exp-fm" onchange="rExps()">
+    <button class="btn bp" onclick="om('m-addexp')">➕ مصروف</button>
+  </div>
+  <div class="sgrid">
+    <div class="sc co"><div class="si">⛽</div><div class="sl">وقود</div><div class="sv" id="ex-f">0</div></div>
+    <div class="sc cb"><div class="si">🔧</div><div class="sl">صيانة</div><div class="sv" id="ex-m">0</div></div>
+    <div class="sc cg"><div class="si">💼</div><div class="sl">رواتب</div><div class="sv" id="ex-s">0</div></div>
+    <div class="sc cr"><div class="si">📦</div><div class="sl">أخرى</div><div class="sv" id="ex-o">0</div></div>
+  </div>
+  <div class="card"><div class="ch"><span class="ct">سجل المصاريف</span><span id="exp-lbl" style="font-size:12px;color:var(--tm)"></span></div>
+    <div class="tw"><table><thead><tr><th>#</th><th>النوع</th><th>الوصف</th><th>المبلغ</th><th>التاريخ</th><th>المحاسب</th><th>حذف</th></tr></thead><tbody id="exp-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-reports">
+  <div class="tabs"><div class="tab active" onclick="stab('rt-f','rt-s',this)">المالية</div><div class="tab" onclick="stab('rt-s','rt-f',this)">المشتركون</div></div>
+  <div id="rt-f">
+    <div class="g3">
+      <div class="card"><div class="cb" style="text-align:center"><div style="font-size:32px">💰</div><div style="font-size:11px;color:var(--tm);margin:4px 0">إجمالي الإيرادات</div><div style="font-size:24px;font-weight:900;color:var(--pr)" id="r-rev">0</div></div></div>
+      <div class="card"><div class="cb" style="text-align:center"><div style="font-size:32px">💸</div><div style="font-size:11px;color:var(--tm);margin:4px 0">إجمالي المصاريف</div><div style="font-size:24px;font-weight:900;color:var(--dn)" id="r-exp">0</div></div></div>
+      <div class="card"><div class="cb" style="text-align:center"><div style="font-size:32px">📈</div><div style="font-size:11px;color:var(--tm);margin:4px 0">صافي الربح</div><div style="font-size:24px;font-weight:900" id="r-pro">0</div></div></div>
+    </div>
+    <div class="card"><div class="ch"><span class="ct">توزيع المصاريف</span></div><div class="cb" id="r-ec"></div></div>
+  </div>
+  <div id="rt-s" style="display:none">
+    <div class="g2">
+      <div class="card"><div class="ch"><span class="ct">توزيع الأنواع</span></div><div class="cb" id="r-tc"></div></div>
+      <div class="card"><div class="ch"><span class="ct">نسبة الدفع</span></div><div class="cb" id="r-pc"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="page" id="page-pricing">
+  <div class="pcalc">
+    <div style="font-size:16px;font-weight:800;margin-bottom:14px">⚡ تسعيرة الأمبير الشهرية</div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div><div style="font-size:12px;opacity:.8;margin-bottom:4px">سعر الأمبير الواحد / شهر (دينار)</div>
+        <input class="cinput" type="number" id="amp-r" placeholder="مثال: 10000" min="0" oninput="previewAmpRate()"></div>
+      <button class="btn" style="background:rgba(255,255,255,.2);color:#fff;margin-top:18px" onclick="applyAmpRate()">💾 تطبيق على الكل</button>
+    </div>
+    <div class="cres" id="amp-prev" style="display:none"></div>
+  </div>
+  <div class="fb"><button class="btn bp" onclick="om('m-addprice')">➕ تسعيرة مخصصة</button></div>
+  <div class="g2">
+    <div id="price-list"></div>
+    <div class="card"><div class="ch"><span class="ct">جدول اشتراكات المشتركين</span></div>
+      <div class="tw"><table><thead><tr><th>المشترك</th><th>الأمبيرات</th><th>سعر الأمبير</th><th>الاشتراك/شهر</th><th>المعادلة</th></tr></thead><tbody id="prc-tb"></tbody></table></div>
+    </div>
+  </div>
+</div>
+<!-- IMPORT PAGE -->
+<div class="page" id="page-import">
+  <div class="card">
+    <div class="ch"><span class="ct">📥 استيراد المشتركين من Excel / CSV</span></div>
+    <div class="cb">
+      <div class="ib">ℹ️ يمكنك رفع ملف Excel (.xlsx / .xls) أو CSV يحتوي على أسماء وأرقام المشتركين. النظام سيكتشف الأعمدة تلقائياً.</div>
+
+      <!-- Drop Zone -->
+      <div class="xl-zone" id="xl-zone" onclick="document.getElementById('xl-file').click()" ondragover="ev.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+        <input type="file" id="xl-file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(this)">
+        <div style="font-size:52px;margin-bottom:12px">📊</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px">اسحب الملف هنا أو اضغط للاختيار</div>
+        <div style="font-size:13px;color:var(--tm)">يدعم: Excel (.xlsx, .xls) وملفات CSV</div>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn bo bsm" onclick="event.stopPropagation();downloadTemplate('xlsx')">⬇️ تحميل نموذج Excel</button>
+          <button class="btn bo bsm" onclick="event.stopPropagation();downloadTemplate('csv')">⬇️ تحميل نموذج CSV</button>
+        </div>
+      </div>
+
+      <!-- Column Mapping -->
+      <div id="xl-mapping" style="display:none;margin-top:20px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:12px">📋 ربط الأعمدة — حدد أي عمود يقابل كل حقل:</div>
+        <div id="xl-map-grid"></div>
+        <div style="margin-top:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px">معاينة البيانات (أول 5 صفوف):</div>
+          <div class="tw" id="xl-preview-table"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn bp" onclick="importMapped()">✅ استيراد <span id="xl-count">0</span> مشترك</button>
+          <button class="btn bo" onclick="resetImport()">🔄 إعادة تعيين</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="xl-result" style="display:none;margin-top:20px"></div>
+
+      <!-- Instructions -->
+      <div style="margin-top:24px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px">📖 تعليمات الاستخدام:</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px"><span style="color:var(--pr);font-weight:700;min-width:20px">1.</span><span>أعد الملف بأعمدة مثل: الاسم، رقم الهاتف، العنوان، الأمبيرات، نوع الاشتراك</span></div>
+          <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px"><span style="color:var(--pr);font-weight:700;min-width:20px">2.</span><span>ارفع الملف هنا — سيتم تحليله تلقائياً</span></div>
+          <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px"><span style="color:var(--pr);font-weight:700;min-width:20px">3.</span><span>حدد أي عمود يقابل كل حقل في النظام</span></div>
+          <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px"><span style="color:var(--pr);font-weight:700;min-width:20px">4.</span><span>راجع المعاينة ثم اضغط استيراد</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNTANTS -->
+<div class="page" id="page-accountants">
+  <div class="fb"><button class="btn bp" onclick="om('m-addacc')">➕ محاسب جديد</button></div>
+  <div class="g2">
+    <div id="acc-list"></div>
+    <div class="card"><div class="ch"><span class="ct">سجل الحركات</span></div>
+      <div class="tw"><table><thead><tr><th>المحاسب</th><th>الإجراء</th><th>الوقت</th></tr></thead><tbody id="acc-log"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="page" id="page-notifications">
+  <div class="card"><div class="ch"><span class="ct">مركز الإشعارات</span><button class="btn bo bsm" onclick="clearNotifs()">مسح الكل</button></div><div class="cb" id="notif-list"></div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+
+  <!-- Row 1: Generator Info + Owner Info -->
+  <div class="g2" style="margin-bottom:0">
+
+    <!-- Generator Settings -->
+    <div class="card">
+      <div class="ch">
+        <span class="ct">⚡ إعدادات المولدة</span>
+      </div>
+      <div class="cb">
+        <div class="fg">
+          <label>اسم المولدة *</label>
+          <input type="text" id="set-gn" placeholder="مولدة حي النور">
+        </div>
+        <div class="fg">
+          <label>العنوان الكامل</label>
+          <input type="text" id="set-ad" placeholder="الموصل - حي النور - شارع 5">
+        </div>
+        <div class="fg">
+          <label>رقم الهاتف الرئيسي</label>
+          <input type="text" id="set-ph" placeholder="07XXXXXXXXX">
+        </div>
+        <div class="fg">
+          <label>رقم هاتف احتياطي</label>
+          <input type="text" id="set-ph2" placeholder="07XXXXXXXXX">
+        </div>
+        <div class="fg">
+          <label>ساعات العمل</label>
+          <input type="text" id="set-hrs" placeholder="6 صباحاً - 12 منتصف الليل">
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner / Account Settings -->
+    <div class="card">
+      <div class="ch">
+        <span class="ct">👤 إعدادات الحساب</span>
+      </div>
+      <div class="cb">
+        <div class="fg">
+          <label>اسم صاحب المولدة *</label>
+          <input type="text" id="set-ow" placeholder="أحمد علي محمد">
+        </div>
+        <div class="fg">
+          <label>رقم هاتف الصاحب</label>
+          <input type="text" id="set-own-ph" placeholder="07XXXXXXXXX">
+        </div>
+        <div class="fg">
+          <label>اسم المولدة في الوصولات</label>
+          <input type="text" id="set-rec-name" placeholder="مولدة حي النور - أحمد علي">
+        </div>
+        <div class="fg">
+          <label>شعار / رسالة الوصل</label>
+          <textarea id="set-footer" rows="2" placeholder="شكراً لكم - ادفع قبل اليوم 5 من كل شهر"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Appearance + Notifications -->
+  <div class="g2">
+
+    <!-- Appearance Settings -->
+    <div class="card">
+      <div class="ch">
+        <span class="ct">🎨 إعدادات المظهر</span>
+      </div>
+      <div class="cb">
+        <div class="fg">
+          <label>وضع العرض</label>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:13px;padding:8px 14px;border:2px solid var(--bd);border-radius:var(--rs);flex:1;justify-content:center" id="lbl-light">
+              <input type="radio" name="theme-opt" value="light" id="opt-light" onchange="applyThemeOpt(this.value)"> ☀️ فاتح
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:13px;padding:8px 14px;border:2px solid var(--bd);border-radius:var(--rs);flex:1;justify-content:center" id="lbl-dark">
+              <input type="radio" name="theme-opt" value="dark" id="opt-dark" onchange="applyThemeOpt(this.value)"> 🌙 داكن
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:13px;padding:8px 14px;border:2px solid var(--bd);border-radius:var(--rs);flex:1;justify-content:center" id="lbl-auto">
+              <input type="radio" name="theme-opt" value="auto" id="opt-auto" onchange="applyThemeOpt(this.value)"> 🔄 تلقائي
+            </label>
+          </div>
+        </div>
+        <div class="fg">
+          <label>تنسيق الأرقام</label>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:13px;padding:8px 14px;border:2px solid var(--bd);border-radius:var(--rs);flex:1;justify-content:center">
+              <input type="radio" name="num-opt" value="ar" id="opt-num-ar" onchange="setFmt('ar')"> ١٢٣ عربي
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;font-size:13px;padding:8px 14px;border:2px solid var(--bd);border-radius:var(--rs);flex:1;justify-content:center">
+              <input type="radio" name="num-opt" value="en" id="opt-num-en" onchange="setFmt('en')"> 123 إنجليزي
+            </label>
+          </div>
+        </div>
+        <div class="fg">
+          <label>لغة التطبيق</label>
+          <select id="set-lang" onchange="applyLang(this.value)">
+            <option value="ar">🇮🇶 العربية</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="card">
+      <div class="ch">
+        <span class="ct">🔔 إعدادات التنبيهات</span>
+      </div>
+      <div class="cb">
+        <div class="fg">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>تنبيه المشتركين غير المدفوعين</span>
+            <label class="tog-sw"><input type="checkbox" id="set-notif-unpaid" checked><span class="tog-sl"></span></label>
+          </label>
+        </div>
+        <div class="fg">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>تنبيه عند إصدار وصل</span>
+            <label class="tog-sw"><input type="checkbox" id="set-notif-rec" checked><span class="tog-sl"></span></label>
+          </label>
+        </div>
+        <div class="fg">
+          <label style="display:flex;align-items:center;justify-content:space-between">
+            <span>تنبيه عند إضافة مصروف</span>
+            <label class="tog-sw"><input type="checkbox" id="set-notif-exp"><span class="tog-sl"></span></label>
+          </label>
+        </div>
+        <div class="fg">
+          <label>يوم تذكير الدفع من كل شهر</label>
+          <select id="set-remind-day">
+            <option value="1">اليوم الأول</option>
+            <option value="3">اليوم الثالث</option>
+            <option value="5" selected>اليوم الخامس</option>
+            <option value="7">اليوم السابع</option>
+            <option value="10">اليوم العاشر</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>رسالة واتساب الافتراضية</label>
+          <textarea id="set-wa-msg" rows="3" placeholder="السلام عليكم {name}، تذكير بدفع اشتراك المولدة {amount} دينار 🙏"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Save button + Data -->
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">💾 حفظ الإعدادات</span></div>
+      <div class="cb">
+        <div style="background:var(--bg);border-radius:var(--rs);padding:14px;margin-bottom:16px;font-size:13px;color:var(--tm)">
+          <strong style="color:var(--tx)">📋 ملخص الإعدادات الحالية:</strong>
+          <div id="settings-summary" style="margin-top:8px;line-height:2"></div>
+        </div>
+        <button class="btn bp" style="width:100%;justify-content:center;padding:12px;font-size:15px" onclick="saveSettings()">
+          💾 حفظ جميع الإعدادات
+        </button>
+        <div id="set-save-msg" style="display:none;margin-top:10px;background:#f0fff4;border:1px solid #9ae6b4;border-radius:var(--rs);padding:10px;text-align:center;font-size:13px;color:#276749">
+          ✅ تم حفظ الإعدادات بنجاح!
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span class="ct">🗄️ البيانات والنسخ الاحتياطي</span></div>
+      <div class="cb">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div style="font-size:12px;color:var(--tm);margin-bottom:6px;font-weight:600">📊 تصدير البيانات</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn bo" onclick="exportData()">📥 تصدير JSON</button>
+              <button class="btn" style="background:#0f4526;color:#fff" onclick="exportSubsExcel()">📊 تصدير Excel</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--tm);margin-bottom:6px;font-weight:600">📂 استيراد بيانات</div>
+            <input type="file" accept=".json" onchange="importJSON(event)" style="padding:10px;border:2px dashed var(--bd);border-radius:var(--rs);font-size:12px;width:100%">
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--tm);margin-bottom:6px;font-weight:600">📈 إحصائيات سريعة</div>
+            <div id="quick-stats" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+          <div style="border-top:1px solid var(--bd);padding-top:12px">
+            <div style="font-size:12px;color:var(--dn);margin-bottom:6px;font-weight:600">⚠️ منطقة الخطر</div>
+            <button class="btn bd_" onclick="resetAll()" style="width:100%;justify-content:center">🗑️ حذف كل البيانات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ====== MODALS ====== -->
+<div class="mo" id="m-addsub"><div class="md">
+  <div class="mh"><span class="mt">➕ مشترك جديد</span><button class="mc" onclick="cm('m-addsub')">✕</button></div>
+  <div class="mb">
+    <div class="fgr"><div class="fg"><label>الاسم *</label><input type="text" id="ns-nm" placeholder="أحمد علي"></div><div class="fg"><label>الهاتف *</label><input type="text" id="ns-ph" placeholder="07XXXXXXXXX"></div></div>
+    <div class="fg"><label>العنوان</label><input type="text" id="ns-ad" placeholder="الحي - الشارع"></div>
+    <div class="fgr"><div class="fg"><label>الأمبيرات *</label><input type="number" id="ns-am" placeholder="5" min="1" oninput="calcNS()"></div><div class="fg"><label>نوع الاشتراك</label><select id="ns-ty"><option>عادي</option><option>سكني</option><option>تجاري</option><option>ذهبي</option></select></div></div>
+    <div class="fgr"><div class="fg"><label>الاشتراك/شهر (دينار) *</label><input type="number" id="ns-mn" placeholder="50000" min="0"></div><div class="fg"><label>تاريخ الاشتراك</label><input type="date" id="ns-dt"></div></div>
+    <div id="ns-hint" style="font-size:12px;color:var(--pr);background:var(--bg);padding:8px 12px;border-radius:6px;margin-bottom:8px;display:none"></div>
+    <div class="fg"><label>ملاحظات</label><textarea id="ns-nt" rows="2" placeholder="ملاحظات..."></textarea></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-addsub')">إلغاء</button><button class="btn bp" onclick="addSub()">✅ إضافة</button></div>
+</div></div>
+
+<div class="mo" id="m-editsub"><div class="md">
+  <div class="mh"><span class="mt">✏️ تعديل المشترك</span><button class="mc" onclick="cm('m-editsub')">✕</button></div>
+  <div class="mb">
+    <input type="hidden" id="es-id">
+    <div class="fgr"><div class="fg"><label>الاسم</label><input type="text" id="es-nm"></div><div class="fg"><label>الهاتف</label><input type="text" id="es-ph"></div></div>
+    <div class="fg"><label>العنوان</label><input type="text" id="es-ad"></div>
+    <div class="fgr"><div class="fg"><label>الأمبيرات</label><input type="number" id="es-am" min="1" oninput="calcES()"></div><div class="fg"><label>النوع</label><select id="es-ty"><option>عادي</option><option>سكني</option><option>تجاري</option><option>ذهبي</option></select></div></div>
+    <div class="fg"><label>الاشتراك/شهر</label><input type="number" id="es-mn" min="0"></div>
+    <div id="es-hint" style="font-size:12px;color:var(--pr);background:var(--bg);padding:8px 12px;border-radius:6px;margin-bottom:8px;display:none"></div>
+    <div class="fg"><label>ملاحظات</label><textarea id="es-nt" rows="2"></textarea></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-editsub')">إلغاء</button><button class="btn bp" onclick="saveEditSub()">💾 حفظ</button></div>
+</div></div>
+
+<div class="mo" id="m-addrec"><div class="md">
+  <div class="mh"><span class="mt">🧾 إصدار وصل</span><button class="mc" onclick="cm('m-addrec')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>المشترك *</label><select id="nr-sb" onchange="fillRA()"><option value="">— اختر —</option></select></div>
+    <div class="fgr"><div class="fg"><label>المبلغ *</label><input type="number" id="nr-am" placeholder="50000" min="0"></div><div class="fg"><label>الشهر</label><input type="month" id="nr-mo"></div></div>
+    <div class="fgr"><div class="fg"><label>المحاسب</label><select id="nr-ac"></select></div><div class="fg"><label>طريقة الدفع</label><select id="nr-pm"><option>نقداً</option><option>Visa</option><option>Mastercard</option><option>زين كاش</option><option>الرافدين</option><option>FIB</option><option>NassWallet</option></select></div></div>
+    <div class="fg"><label>ملاحظات</label><input type="text" id="nr-nt" placeholder="ملاحظات..."></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-addrec')">إلغاء</button><button class="btn bp" onclick="addRec()">🖨️ إصدار</button></div>
+</div></div>
+
+<div class="mo" id="m-viewrec"><div class="md" style="max-width:420px">
+  <div class="mh"><span class="mt">🧾 الوصل</span><button class="mc" onclick="cm('m-viewrec')">✕</button></div>
+  <div class="mb" id="rec-print"></div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-viewrec')">إغلاق</button><button class="btn bw" onclick="sendRecWa()">📲 واتساب</button><button class="btn bp" onclick="window.print()">🖨️ طباعة</button></div>
+</div></div>
+
+<div class="mo" id="m-addexp"><div class="md">
+  <div class="mh"><span class="mt">💸 مصروف جديد</span><button class="mc" onclick="cm('m-addexp')">✕</button></div>
+  <div class="mb">
+    <div class="fgr"><div class="fg"><label>النوع *</label><select id="ne-ty"><option>وقود</option><option>صيانة</option><option>راتب</option><option>أخرى</option></select></div><div class="fg"><label>المبلغ *</label><input type="number" id="ne-am" placeholder="100000" min="0"></div></div>
+    <div class="fg"><label>الوصف</label><input type="text" id="ne-ds" placeholder="شراء كاز..."></div>
+    <div class="fgr"><div class="fg"><label>التاريخ</label><input type="date" id="ne-dt"></div><div class="fg"><label>المحاسب</label><select id="ne-ac"></select></div></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-addexp')">إلغاء</button><button class="btn bp" onclick="addExp()">✅ إضافة</button></div>
+</div></div>
+
+<div class="mo" id="m-addacc"><div class="md">
+  <div class="mh"><span class="mt">👤 محاسب جديد</span><button class="mc" onclick="cm('m-addacc')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>الاسم *</label><input type="text" id="na-nm" placeholder="اسم المحاسب"></div>
+    <div class="fg"><label>الهاتف</label><input type="text" id="na-ph" placeholder="07XXXXXXXXX"></div>
+    <div class="fg"><label>الصلاحيات</label><div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px"><input type="checkbox" id="na-p1" checked> إصدار الوصولات</label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px"><input type="checkbox" id="na-p2"> إدارة المشتركين</label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400;font-size:13px"><input type="checkbox" id="na-p3"> إدارة المصاريف</label>
+    </div></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-addacc')">إلغاء</button><button class="btn bp" onclick="addAcc()">✅ إضافة</button></div>
+</div></div>
+
+<div class="mo" id="m-addprice"><div class="md">
+  <div class="mh"><span class="mt">💰 تسعيرة مخصصة</span><button class="mc" onclick="cm('m-addprice')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label>اسم التسعيرة *</label><input type="text" id="np-nm" placeholder="تسعيرة صيف 2025"></div>
+    <div class="fgr"><div class="fg"><label>النوع</label><select id="np-ty"><option>عادي</option><option>سكني</option><option>تجاري</option><option>ذهبي</option></select></div><div class="fg"><label>سعر الأمبير</label><input type="number" id="np-pa" placeholder="10000" min="0"></div></div>
+    <div class="fg"><label>سعر ثابت (دينار)</label><input type="number" id="np-fx" placeholder="0" min="0"></div>
+    <div class="fg"><label>تاريخ التطبيق</label><input type="date" id="np-dt"></div>
+  </div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-addprice')">إلغاء</button><button class="btn bp" onclick="addPrice()">✅ إضافة</button></div>
+</div></div>
+
+<div class="mo" id="m-confirm"><div class="md" style="max-width:380px">
+  <div class="mh"><span class="mt">⚠️ تأكيد</span><button class="mc" onclick="cm('m-confirm')">✕</button></div>
+  <div class="mb"><p id="cfm-msg" style="font-size:14px"></p></div>
+  <div class="mf"><button class="btn bo" onclick="cm('m-confirm')">إلغاء</button><button class="btn bd_" id="cfm-ok">تأكيد</button></div>
+</div></div>
+<!-- PAYMENT MODAL -->
+<div class="mo" id="m-payment"><div class="md" style="max-width:500px">
+  <div class="mh" style="background:linear-gradient(135deg,#0f2d1e,#1a6b3c);border-radius:12px 12px 0 0">
+    <div><div class="mt" style="color:#fff">💳 الدفع الإلكتروني</div><div style="color:#a8d5b9;font-size:11px;margin-top:2px" id="py-sub">اختر طريقة الدفع</div></div>
+    <button class="mc" style="background:rgba(255,255,255,.15);color:#fff" onclick="cm('m-payment')">✕</button>
+  </div>
+  <div style="background:#f0fff4;border-bottom:2px solid #9ae6b4;padding:14px 22px;display:flex;align-items:center;justify-content:space-between">
+    <div><div style="font-size:11px;color:#276749;font-weight:600">المبلغ المطلوب</div><div style="font-size:24px;font-weight:900;color:#1a6b3c" id="py-amt">0 د.ع</div><div style="font-size:11px;color:#276749" id="py-nm">—</div></div>
+    <div style="font-size:40px">💰</div>
+  </div>
+  <div class="mb" style="padding:18px 22px">
+    <!-- Step 1 -->
+    <div id="ps1">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px">اختر طريقة الدفع</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="pmc" onclick="selPM('visa')" id="pm-visa"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;background:#1a1f71;border-radius:5px;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:12px;font-weight:900;font-style:italic">VISA</span></div><div><div style="font-weight:700;font-size:12px">Visa</div><div style="font-size:10px;color:var(--tm)">بطاقة ائتمان</div></div></div></div>
+        <div class="pmc" onclick="selPM('mastercard')" id="pm-mastercard"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;position:relative;display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;background:#eb001b;border-radius:50%;position:absolute;right:12px"></div><div style="width:20px;height:20px;background:#f79e1b;border-radius:50%;position:absolute;left:12px;opacity:.85"></div></div><div><div style="font-weight:700;font-size:12px">Mastercard</div><div style="font-size:10px;color:var(--tm)">بطاقة ائتمان</div></div></div></div>
+        <div class="pmc" onclick="selPM('zaincash')" id="pm-zaincash"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;background:linear-gradient(135deg,#e31e24,#c0392b);border-radius:5px;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:8px;font-weight:900;text-align:center;line-height:1.2">ZAIN<br>CASH</span></div><div><div style="font-weight:700;font-size:12px">زين كاش</div><div style="font-size:10px;color:var(--tm)">محفظة إلكترونية</div></div></div></div>
+        <div class="pmc" onclick="selPM('nasswallet')" id="pm-nasswallet"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;background:linear-gradient(135deg,#8e44ad,#9b59b6);border-radius:5px;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:8px;font-weight:900">NASS</span></div><div><div style="font-weight:700;font-size:12px">NassWallet</div><div style="font-size:10px;color:var(--tm)">محفظة رقمية</div></div></div></div>
+        <div class="pmc" onclick="selPM('rafidain')" id="pm-rafidain"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;background:linear-gradient(135deg,#1a5276,#2980b9);border-radius:5px;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:7px;font-weight:900;text-align:center;line-height:1.2">بنك<br>الرافدين</span></div><div><div style="font-weight:700;font-size:12px">الرافدين</div><div style="font-size:10px;color:var(--tm)">تحويل بنكي</div></div></div></div>
+        <div class="pmc" onclick="selPM('fib')" id="pm-fib"><div style="display:flex;align-items:center;gap:10px"><div style="width:46px;height:28px;background:linear-gradient(135deg,#f39c12,#f1c40f);border-radius:5px;display:flex;align-items:center;justify-content:center"><span style="color:#fff;font-size:12px;font-weight:900">FIB</span></div><div><div style="font-weight:700;font-size:12px">FIB</div><div style="font-size:10px;color:var(--tm)">First Iraqi Bank</div></div></div></div>
+      </div>
+    </div>
+    <!-- Step 2 Card -->
+    <div id="ps2c" style="display:none">
+      <button class="bkbtn" onclick="pyBack()">← رجوع</button>
+      <div id="crd-prev" style="border-radius:14px;padding:18px 20px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;min-height:130px;box-shadow:0 6px 28px rgba(0,0,0,.3)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:12px;opacity:.8" id="pv-bank">بطاقتي</div><div id="pv-logo" style="font-size:13px;font-weight:900;font-style:italic;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:5px">VISA</div></div>
+        <div style="font-size:18px;font-weight:700;letter-spacing:4px;margin-bottom:12px;font-family:monospace" id="pv-num">•••• •••• •••• ••••</div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8"><div><div style="font-size:8px;margin-bottom:1px">حامل البطاقة</div><div style="font-weight:700" id="pv-name">اسمك هنا</div></div><div><div style="font-size:8px;margin-bottom:1px">صالحة حتى</div><div style="font-weight:700" id="pv-exp">MM/YY</div></div></div>
+      </div>
+      <div class="fg"><label>رقم البطاقة</label><input type="text" id="c-num" placeholder="0000 0000 0000 0000" maxlength="19" oninput="fmtCard(this)" style="font-family:monospace;font-size:15px;letter-spacing:2px"></div>
+      <div class="fg"><label>اسم حامل البطاقة</label><input type="text" id="c-name" placeholder="AHMED ALI" oninput="document.getElementById('pv-name').textContent=this.value||'اسمك هنا'" style="text-transform:uppercase"></div>
+      <div class="fgr"><div class="fg"><label>تاريخ الانتهاء</label><input type="text" id="c-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)"></div><div class="fg"><label>CVV</label><input type="password" id="c-cvv" placeholder="•••" maxlength="4"></div></div>
+      <div style="background:#f0fff4;border:1px solid #9ae6b4;border-radius:6px;padding:8px 12px;font-size:11px;color:#276749">🔒 بياناتك مشفرة SSL 256-bit</div>
+    </div>
+    <!-- Step 2 Wallet -->
+    <div id="ps2w" style="display:none">
+      <button class="bkbtn" onclick="pyBack()">← رجوع</button>
+      <div id="wlt-logo" style="text-align:center;margin-bottom:16px"></div>
+      <div class="fg"><label>رقم الهاتف</label><input type="text" id="w-ph" placeholder="07XXXXXXXXX" maxlength="11"></div>
+      <div class="fg"><label>رمز OTP</label><div style="display:flex;gap:8px"><input type="text" id="w-otp" placeholder="- - - - - -" maxlength="6" style="font-size:20px;letter-spacing:8px;text-align:center;font-family:monospace;flex:1"><button class="btn bo bsm" id="otp-btn" onclick="sendOTP()" style="white-space:nowrap">إرسال OTP</button></div></div>
+      <div style="background:#fff8f0;border:1px solid #fbd38d;border-radius:6px;padding:8px 12px;font-size:11px;color:#7b341e">📱 سيُرسل رمز التأكيد لهاتفك</div>
+    </div>
+    <!-- Step 2 Bank -->
+    <div id="ps2b" style="display:none">
+      <button class="bkbtn" onclick="pyBack()">← رجوع</button>
+      <div id="bnk-logo" style="text-align:center;margin-bottom:14px"></div>
+      <div style="background:var(--bg);border-radius:8px;padding:14px;margin-bottom:14px"><div style="font-size:11px;color:var(--tm);margin-bottom:3px">رقم الحساب للتحويل</div><div style="font-size:15px;font-weight:800;font-family:monospace" id="bnk-acc">—</div><div style="font-size:11px;color:var(--tm);margin-top:3px" id="bnk-br">—</div></div>
+      <div class="fg"><label>رقم عملية التحويل *</label><input type="text" id="b-ref" placeholder="أدخل رقم الحوالة"></div>
+      <div class="fg"><label>اسم المحول *</label><input type="text" id="b-sndr" placeholder="الاسم كما في البطاقة"></div>
+      <div style="background:#ebf8ff;border:1px solid #90cdf4;border-radius:6px;padding:8px 12px;font-size:11px;color:#2a4365">ℹ️ أدخل رقم العملية للتأكيد بعد التحويل</div>
+    </div>
+    <!-- Step 3 Processing -->
+    <div id="ps3" style="display:none;text-align:center;padding:18px 0">
+      <div style="font-size:56px;margin-bottom:14px;display:inline-block;animation:spin 1s linear infinite">⚙️</div>
+      <div style="font-size:17px;font-weight:700">جارٍ معالجة الدفع...</div>
+      <div style="font-size:12px;color:var(--tm);margin-top:6px">لا تغلق هذه النافذة</div>
+      <div style="margin-top:16px"><div class="prg"><div id="py-prog" class="pf" style="width:0%;background:var(--pr);transition:width .4s"></div></div><div style="font-size:11px;color:var(--tm);margin-top:4px" id="py-pt">0%</div></div>
+    </div>
+    <!-- Step 4 Success -->
+    <div id="ps4" style="display:none;text-align:center;padding:14px 0">
+      <div style="font-size:64px;margin-bottom:10px;display:inline-block;animation:bIn .5s">✅</div>
+      <div style="font-size:20px;font-weight:900;color:var(--pr);margin-bottom:6px">تم الدفع بنجاح!</div>
+      <div style="font-size:13px;color:var(--tm);margin-bottom:16px">تم إصدار الوصل تلقائياً.</div>
+      <div style="background:#f0fff4;border:2px solid #9ae6b4;border-radius:10px;padding:16px;margin-bottom:14px;text-align:right" id="py-det"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn bo" onclick="cm('m-payment')">إغلاق</button>
+        <button class="btn bp" id="py-vrec">🧾 الوصل</button>
+        <button class="btn bw" id="py-wa">📲 واتساب</button>
+      </div>
+    </div>
+    <!-- Step 5 Failed -->
+    <div id="ps5" style="display:none;text-align:center;padding:14px 0">
+      <div style="font-size:64px;margin-bottom:10px">❌</div>
+      <div style="font-size:20px;font-weight:900;color:var(--dn);margin-bottom:6px">فشلت العملية</div>
+      <div style="font-size:13px;color:var(--tm);margin-bottom:16px" id="py-fail">يرجى المحاولة مجدداً</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn bo" onclick="cm('m-payment')">إلغاء</button>
+        <button class="btn bp" onclick="pyRetry()">🔄 إعادة المحاولة</button>
+      </div>
+    </div>
+  </div>
+  <div class="mf" id="py-footer">
+    <div style="font-size:11px;color:var(--tm)">🔒 مدفوعات آمنة</div>
+    <button class="btn bp" id="py-submit" onclick="submitPay()" style="display:none">💳 ادفع الآن</button>
+  </div>
+</div></div>
+
+<div class="twrap" id="twrap"></div>
+<script>
+// ===== STATE =====
+let S={subscribers:[],receipts:[],expenses:[],accountants:[],pricings:[],notifications:[],activityLog:[],settings:{genName:'مولدتي',ownerName:'صاحب المولدة',phone:'',address:''},recCtr:1,ampRate:0};
+let NF='ar', curRecId=null;
+
+function load(){
+  try{const d=localStorage.getItem('mawlidati_v3');if(d)Object.assign(S,JSON.parse(d));}catch(e){}
+  ['subscribers','receipts','expenses','accountants','pricings','notifications','activityLog'].forEach(k=>{if(!S[k])S[k]=[];});
+  if(!S.settings)S.settings={};
+  const defSettings={genName:'مولدتي',ownerName:'صاحب المولدة',phone:'',address:'',phone2:'',hours:'',ownerPhone:'',recName:'',recFooter:'',waMsg:'',remindDay:'5',notifUnpaid:true,notifRec:true,notifExp:false};
+  Object.keys(defSettings).forEach(k=>{ if(S.settings[k]===undefined) S.settings[k]=defSettings[k]; });
+  if(!S.recCtr)S.recCtr=1; if(!S.ampRate)S.ampRate=0;
+  NF=localStorage.getItem('NF')||'ar';
+  if(localStorage.getItem('DK')==='1')document.documentElement.setAttribute('data-theme','dark');
+}
+function save(){localStorage.setItem('mawlidati_v3',JSON.stringify(S));}
+
+// ===== NUMBER FORMAT =====
+function N(n){
+  const v=Number(n)||0;
+  return NF==='ar'?v.toLocaleString('ar-IQ'):v.toLocaleString('en-US');
+}
+function setFmt(f){
+  NF=f; localStorage.setItem('NF',f);
+  document.getElementById('far').classList.toggle('active',f==='ar');
+  document.getElementById('fen').classList.toggle('active',f==='en');
+  const a=document.querySelector('.page.active');
+  if(a){const id=a.id.replace('page-','');if(id)go(id);}
+}
+
+// ===== DARK MODE =====
+function toggleDark(){
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',d?'light':'dark');
+  localStorage.setItem('DK',d?'0':'1');
+}
+
+// ===== NAVIGATION =====
+const PT={dashboard:'لوحة التحكم',subscribers:'المشتركون','sub-detail':'تفاصيل المشترك',receipts:'الوصولات',debts:'الديون',expenses:'المصاريف',reports:'التقارير',pricing:'التسعيرة والأمبيرات',import:'استيراد مشتركين',accountants:'المحاسبون',notifications:'الإشعارات',settings:'الإعدادات'};
+// ===== MENU POPUP =====
+function toggleMenu(){
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('menu-overlay');
+  const btn=document.getElementById('menu-btn');
+  const isOpen=sb.classList.contains('open');
+  if(isOpen){ closeMenu(); }
+  else { sb.classList.add('open'); ov.classList.add('open'); btn.classList.add('open'); }
+}
+function closeMenu(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('menu-overlay').classList.remove('open');
+  document.getElementById('menu-btn').classList.remove('open');
+}
+// Close on Escape key
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMenu(); });
+
+// Page history for swipe-back
+const pageHistory = [];
+const pageOrder = ['dashboard','subscribers','sub-detail','receipts','debts','expenses','reports','pricing','import','accountants','notifications','settings'];
+
+function go(id, skipHistory=false){
+  const currentPage = document.querySelector('.page.active');
+  const currentId = currentPage ? currentPage.id.replace('page-','') : null;
+  if(currentId === id) return;
+
+  // Determine slide direction based on page order
+  const curIdx = pageOrder.indexOf(currentId);
+  const newIdx = pageOrder.indexOf(id);
+  const goForward = newIdx >= curIdx || curIdx === -1;
+
+  // Push to history
+  if(!skipHistory && currentId) pageHistory.push(currentId);
+
+  // Animate out current
+  if(currentPage){
+    currentPage.classList.remove('active');
+    currentPage.classList.add(goForward ? 'slide-out-left' : 'slide-out-right');
+    setTimeout(()=>currentPage.classList.remove('slide-out-left','slide-out-right'), 250);
+  }
+
+  // Show new page
+  document.querySelectorAll('.page').forEach(p=>{ if(p.id!=='page-'+id) p.classList.remove('active'); });
+  const p = document.getElementById('page-'+id);
+  if(p){
+    p.classList.add('active');
+    p.classList.add(goForward ? 'slide-in-right' : 'slide-in-left');
+    setTimeout(()=>p.classList.remove('slide-in-right','slide-in-left'), 320);
+  }
+
+  // Highlight nav
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+
+  document.getElementById('ptitle').textContent=PT[id]||'';
+  const R={dashboard:rDash,subscribers:rSubs,receipts:()=>{fillSD();fillAD();rRecs();},debts:rDebts,expenses:rExps,reports:rReports,pricing:rPricing,import:()=>{},accountants:rAccs,notifications:rNotifs,settings:lSettings};
+  if(R[id])R[id]();
+}
+
+function goBack(){
+  if(pageHistory.length > 0){
+    const prev = pageHistory.pop();
+    go(prev, true);
+    // Show swipe hint briefly
+    showSwipeHint('← رجوع إلى ' + (PT[prev]||prev));
+  }
+}
+
+function showSwipeHint(msg){
+  let h = document.getElementById('swipe-hint-el');
+  if(!h){ h=document.createElement('div'); h.id='swipe-hint-el'; h.className='swipe-hint'; document.body.appendChild(h); }
+  h.textContent = msg;
+  h.classList.add('show');
+  clearTimeout(h._t);
+  h._t = setTimeout(()=>h.classList.remove('show'), 1800);
+}
+
+// ===== MODALS =====
+function om(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='m-addrec'){fillSD();fillAD();document.getElementById('nr-mo').value=cM();}
+  if(id==='m-addexp'){fillAD();document.getElementById('ne-dt').value=td();}
+  if(id==='m-addsub'){document.getElementById('ns-dt').value=td();calcNS();}
+  if(id==='m-addprice'){document.getElementById('np-dt').value=td();}
+}
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ===== HELPERS =====
+function gid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function td(){return new Date().toISOString().slice(0,10);}
+function cM(){return new Date().toISOString().slice(0,7);}
+function toast(msg,t='ok'){const el=document.createElement('div');el.className='toast t'+t;el.textContent=msg;document.getElementById('twrap').appendChild(el);setTimeout(()=>el.remove(),3500);}
+function addN(msg){S.notifications.unshift({id:gid(),msg,time:new Date().toLocaleString('ar-IQ')});if(S.notifications.length>60)S.notifications.pop();updB();save();}
+function logA(acc,act){S.activityLog.unshift({acc,act,time:new Date().toLocaleString('ar-IQ')});if(S.activityLog.length>200)S.activityLog.pop();save();}
+function cfm(msg,cb){document.getElementById('cfm-msg').textContent=msg;document.getElementById('cfm-ok').onclick=()=>{cb();cm('m-confirm');};om('m-confirm');}
+function avc(name){const c=['#1a6b3c','#2b6cb0','#dd6b20','#553c9a','#b7791f','#2c7a7b','#c53030','#276749'];let h=0;for(let i=0;i<name.length;i++)h=name.charCodeAt(i)+((h<<5)-h);return c[Math.abs(h)%c.length];}
+function tycls(t){return{ذهبي:'tg',سكني:'tr_',تجاري:'tc',عادي:'ts'}[t]||'ts';}
+function updB(){
+  const total=S.subscribers.length;
+  const debts=S.subscribers.filter(s=>pSt(s)!=='واصل').length;
+  const notifs=S.notifications.length;
+  document.getElementById('nb-s').textContent=N(total);
+  document.getElementById('nb-d').textContent=N(debts);
+  document.getElementById('nb-n').textContent=N(notifs);
+  // Notification dot on bell
+  const dot=document.getElementById('notif-dot');
+  if(dot) dot.style.display=notifs>0?'block':'none';
+  // Footer badge
+  const fbadge=document.getElementById('nb-n-footer');
+  if(fbadge){ fbadge.style.display=notifs>0?'block':'none'; fbadge.textContent=N(notifs); }
+}
+
+// ===== STATUS =====
+function pSt(s){
+  const m=cM(),paid=S.receipts.filter(r=>r.subId===s.id&&r.month===m).reduce((a,r)=>a+r.amount,0),debt=dAmt(s);
+  if(debt>0)return'عليه دين';if(paid===0)return'غير واصل';if(paid>=s.monthly)return'واصل';return'جزئي';
+}
+function dAmt(s){
+  const bm={};S.receipts.filter(r=>r.subId===s.id).forEach(r=>{bm[r.month]=(bm[r.month]||0)+r.amount;});
+  let d=0;Object.entries(bm).forEach(([mo,pd])=>{if(mo<cM()&&pd<s.monthly)d+=(s.monthly-pd);});return d;
+}
+function stBadge(st){return{'واصل':'<span class="badge bg_">✅ واصل</span>','غير واصل':'<span class="badge br">❌ غير واصل</span>','جزئي':'<span class="badge bo_">⚠️ جزئي</span>','عليه دين':'<span class="badge" style="background:#ffe4e4;color:#9b2c2c;border:1px solid #fc8181">💸 دين</span>'}[st]||'';}
+
+// ===== AMP RATE =====
+function calcNS(){
+  const a = parseFloat(document.getElementById('ns-am').value)||0;
+  const h = document.getElementById('ns-hint');
+  if(S.ampRate>0 && a>0){
+    const c = Math.round(S.ampRate*a);
+    document.getElementById('ns-mn').value = c;
+    h.style.display='';
+    h.innerHTML=`⚡ <strong>${N(S.ampRate)} د</strong> × <strong>${N(a)} أمبير</strong> = <strong style="color:var(--pr)">${N(c)} دينار/شهر</strong>`;
+  } else if(a>0 && S.ampRate===0){
+    h.style.display='';
+    h.innerHTML='<span style="color:var(--wn)">⚠️ لم يتم تحديد سعر الأمبير بعد — يمكنك إدخال المبلغ يدوياً أو <a onclick="go('pricing');closeMenu()" style="cursor:pointer;color:var(--pr);text-decoration:underline">تحديده من صفحة التسعيرة</a></span>';
+  } else {
+    h.style.display='none';
+  }
+}
+function calcES(){
+  const a = parseFloat(document.getElementById('es-am').value)||0;
+  const h = document.getElementById('es-hint');
+  if(S.ampRate>0 && a>0){
+    const c = Math.round(S.ampRate*a);
+    document.getElementById('es-mn').value = c;
+    h.style.display='';
+    h.innerHTML=`⚡ <strong>${N(S.ampRate)} د</strong> × <strong>${N(a)} أمبير</strong> = <strong style="color:var(--pr)">${N(c)} دينار/شهر</strong>`;
+  } else {
+    h.style.display='none';
+  }
+}
+function previewAmpRate(){
+  const r = parseFloat(document.getElementById('amp-r').value)||0;
+  const el = document.getElementById('amp-prev');
+  if(!r){ el.style.display='none'; return; }
+  el.style.display='block'; el.style.flexWrap='wrap';
+  const subs = S.subscribers;
+  if(!subs.length){
+    el.innerHTML='<div style="font-size:12px;opacity:.8;width:100%">⚠️ لا يوجد مشتركون حالياً — سيُطبق السعر على المشتركين الجدد</div>';
+    return;
+  }
+  const totalRev = subs.reduce((a,s)=>a+Math.round(r*s.amps),0);
+  el.innerHTML=`
+    <div style="width:100%;margin-bottom:10px">
+      <div style="font-size:12px;opacity:.9;font-weight:700;margin-bottom:6px">📊 معاينة التسعيرة الجديدة (${N(r)} د/أمبير):</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${subs.slice(0,6).map(s=>`
+          <div style="background:rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;font-size:11px;min-width:140px">
+            <div style="font-weight:700;margin-bottom:2px">${s.name}</div>
+            <div style="opacity:.8">${N(s.amps)} أمبير × ${N(r)} د</div>
+            <div style="font-size:14px;font-weight:900;color:#ffd700;margin-top:2px">${N(Math.round(r*s.amps))} د</div>
+            ${s.monthly!==Math.round(r*s.amps)?`<div style="font-size:9px;opacity:.6;text-decoration:line-through">${N(s.monthly)} د (الحالي)</div>`:''}
+          </div>`).join('')}
+        ${subs.length>6?`<div style="background:rgba(255,255,255,.08);border-radius:8px;padding:8px 12px;font-size:11px;display:flex;align-items:center">+${N(subs.length-6)} آخرين</div>`:''}
+      </div>
+      <div style="margin-top:10px;font-size:12px;opacity:.9">💰 إجمالي الإيرادات المتوقعة/شهر: <strong style="font-size:14px;color:#ffd700">${N(totalRev)} دينار</strong></div>
+    </div>`;
+}
+function applyAmpRate(){
+  const r = parseFloat(document.getElementById('amp-r').value)||0;
+  if(!r){toast('يرجى إدخال سعر الأمبير أولاً','err');return;}
+  if(S.subscribers.length===0){
+    // Just save the rate for future use
+    S.ampRate=r; save();
+    toast(`✅ تم حفظ سعر الأمبير: ${N(r)} د/أمبير — سيُطبق على المشتركين الجدد`);
+    return;
+  }
+  // Apply formula: monthly = ampRate × amps  for EVERY subscriber
+  S.ampRate = r;
+  let updated=0, details=[];
+  S.subscribers.forEach(s=>{
+    const oldMonthly = s.monthly;
+    s.monthly = Math.round(r * s.amps);
+    if(oldMonthly !== s.monthly){
+      details.push(`${s.name}: ${N(s.amps)}أ × ${N(r)} = ${N(s.monthly)} د`);
+      updated++;
+    }
+  });
+  save(); rPricing(); rSubs(); rDash();
+  addN(`تحديث التسعيرة: ${N(r)} د/أمبير — تم تعديل ${N(updated)} مشترك`);
+  logA('صاحب المولدة', `تعديل التسعيرة: ${N(r)} د/أمبير على ${N(S.subscribers.length)} مشترك`);
+
+  // Show results popup
+  const total = S.subscribers.length;
+  toast(`✅ تم تحديث ${N(total)} مشترك — سعر الأمبير: ${N(r)} د`);
+
+  // Update preview table immediately
+  const tb = document.getElementById('prc-tb');
+  if(tb) tb.innerHTML = S.subscribers.map(s=>`
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="text-align:center">
+        <div style="display:flex;flex-direction:column;align-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#ffc658);font-size:13px;font-weight:900;color:#fff;justify-content:center;line-height:1.1">
+          ${N(s.amps)}<span style="font-size:6px">أمبير</span>
+        </div>
+      </td>
+      <td style="color:var(--ac);font-weight:700">${N(r)} د</td>
+      <td style="font-weight:900;color:var(--pr);font-size:15px">${N(s.monthly)} د</td>
+      <td style="font-size:10px;color:var(--tm)">${N(s.amps)} × ${N(r)}</td>
+    </tr>`).join('');
+}
+
+// ===== SUBSCRIBERS =====
+function addSub(){
+  const nm=document.getElementById('ns-nm').value.trim(),ph=document.getElementById('ns-ph').value.trim();
+  const am=parseFloat(document.getElementById('ns-am').value),mn=parseFloat(document.getElementById('ns-mn').value);
+  if(!nm){toast('أدخل الاسم','err');return;}if(!ph){toast('أدخل الهاتف','err');return;}
+  if(!am||am<=0){toast('أدخل الأمبيرات','err');return;}if(!mn||mn<=0){toast('أدخل المبلغ','err');return;}
+  const s={id:gid(),name:nm,phone:ph,address:document.getElementById('ns-ad').value.trim(),amps:am,monthly:mn,type:document.getElementById('ns-ty').value,date:document.getElementById('ns-dt').value||td(),notes:document.getElementById('ns-nt').value.trim()};
+  S.subscribers.push(s);addN(`مشترك جديد: ${nm}`);logA('صاحب المولدة',`إضافة: ${nm}`);save();
+  cm('m-addsub');rSubs();rDash();toast(`تم إضافة ${nm}`);
+  ['ns-nm','ns-ph','ns-ad','ns-am','ns-mn','ns-nt'].forEach(id=>document.getElementById(id).value='');
+}
+function rSubs(){
+  updB();
+  const q=(document.getElementById('sub-q')?.value||'').toLowerCase();
+  const ft=document.getElementById('sub-ft')?.value||'';
+  const fs=document.getElementById('sub-fs')?.value||'';
+  const list=S.subscribers.filter(s=>{
+    const ms=!q||s.name.toLowerCase().includes(q)||s.phone.includes(q);
+    const mt=!ft||s.type===ft;
+    const mst=!fs||pSt(s)===fs;
+    return ms&&mt&&mst;
+  });
+  document.getElementById('sub-lbl').textContent=N(list.length)+' مشترك';
+  const tb=document.getElementById('sub-tb');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="eic">👥</div><h3>لا يوجد مشتركون</h3></div></td></tr>`;return;}
+  tb.innerHTML=list.map((s,i)=>{
+    const st=pSt(s),debt=dAmt(s);
+    const paid=S.receipts.filter(r=>r.subId===s.id&&r.month===cM()).reduce((a,r)=>a+r.amount,0);
+    return `<tr style="cursor:pointer" onclick="openSD('${s.id}')">
+      <td>${N(i+1)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;border-radius:50%;background:${avc(s.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;flex-shrink:0">${s.name[0]}</div><div><div style="font-weight:700;color:var(--pr)">${s.name}</div><div style="font-size:10px;color:var(--tm)">${s.notes||'اضغط للتفاصيل'}</div></div></div></td>
+      <td onclick="event.stopPropagation()"><div style="font-weight:600">${s.phone}</div><div style="display:flex;gap:4px;margin-top:3px"><a href="tel:${s.phone}" style="padding:2px 7px;font-size:10px;border-radius:5px;background:#ebf8ff;color:#2b6cb0;text-decoration:none">📞</a><a href="https://wa.me/964${s.phone.replace(/^0/,'')}" target="_blank" style="padding:2px 7px;font-size:10px;border-radius:5px;background:#f0fff4;color:#276749;text-decoration:none">📲</a></div></td>
+      <td style="font-size:12px">${s.address||'—'}</td>
+      <td><div style="display:flex;flex-direction:column;align-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#ffc658);font-size:14px;font-weight:900;color:#fff;justify-content:center;line-height:1.1"><span>${N(s.amps)}</span><span style="font-size:7px;opacity:.9">أمبير</span></div></td>
+      <td><span class="tag ${tycls(s.type)}">${s.type}</span></td>
+      <td><div style="font-weight:700;color:var(--pr)">${N(s.monthly)} <span style="font-size:10px;color:var(--tm)">د/شهر</span></div>${paid>0&&paid<s.monthly?`<div style="font-size:10px;color:var(--wn)">دفع: ${N(paid)} د</div>`:''}</td>
+      <td>${stBadge(st)}${debt>0?`<div style="font-size:10px;color:var(--dn);margin-top:2px;font-weight:700">💸 ${N(debt)} د</div>`:''}</td>
+      <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn bsm bp" onclick="openRFS('${s.id}')">🧾</button>
+        <button class="btn bsm bdk" onclick="openPM('${s.id}')">💳</button>
+        <button class="btn bsm bo" onclick="editSub('${s.id}')">✏️</button>
+        <button class="btn bsm bd_" onclick="delSub('${s.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function openRFS(id){go('receipts');setTimeout(()=>{om('m-addrec');document.getElementById('nr-sb').value=id;fillRA();},100);}
+function editSub(id){
+  const s=S.subscribers.find(x=>x.id===id);if(!s)return;
+  document.getElementById('es-id').value=id;document.getElementById('es-nm').value=s.name;document.getElementById('es-ph').value=s.phone;
+  document.getElementById('es-ad').value=s.address||'';document.getElementById('es-am').value=s.amps;
+  document.getElementById('es-ty').value=s.type;document.getElementById('es-mn').value=s.monthly;document.getElementById('es-nt').value=s.notes||'';
+  om('m-editsub');
+}
+function saveEditSub(){
+  const id=document.getElementById('es-id').value,s=S.subscribers.find(x=>x.id===id);if(!s)return;
+  const oa=s.amps;
+  s.name=document.getElementById('es-nm').value.trim();s.phone=document.getElementById('es-ph').value.trim();s.address=document.getElementById('es-ad').value.trim();
+  s.amps=parseFloat(document.getElementById('es-am').value)||s.amps;s.type=document.getElementById('es-ty').value;
+  s.monthly=parseFloat(document.getElementById('es-mn').value)||s.monthly;s.notes=document.getElementById('es-nt').value.trim();
+  if(oa!==s.amps)logA('صاحب المولدة',`تعديل أمبيرات ${s.name}: ${N(oa)}→${N(s.amps)}`);
+  save();cm('m-editsub');rSubs();toast('تم التحديث');
+}
+function delSub(id){const s=S.subscribers.find(x=>x.id===id);cfm(`حذف "${s?.name}"؟`,()=>{S.subscribers=S.subscribers.filter(x=>x.id!==id);S.receipts=S.receipts.filter(r=>r.subId!==id);save();rSubs();rDash();toast('تم الحذف','wn');});}
+function sendReminder(id){
+  const s=S.subscribers.find(x=>x.id===id);if(!s)return;
+  const st=pSt(s),debt=dAmt(s),paid=S.receipts.filter(r=>r.subId===id&&r.month===cM()).reduce((a,r)=>a+r.amount,0);
+    const customMsg = S.settings.waMsg;
+  let msg;
+  if(st==='واصل'){
+    msg = `السلام عليكم ${s.name}،\nشكراً على دفع اشتراك المولدة في الوقت المحدد ✅`;
+  } else if(st==='عليه دين'){
+    msg = customMsg
+      ? customMsg.replace('{name}',s.name).replace('{amount}',N(debt))
+      : `السلام عليكم ${s.name}،\nلديكم دين متراكم بمبلغ ${N(debt)} دينار على اشتراك المولدة.\nيرجى التسوية في أقرب وقت 🙏`;
+  } else if(st==='جزئي'){
+    const rem = s.monthly - paid;
+    msg = `السلام عليكم ${s.name}،\nتذكير بإكمال اشتراك المولدة لهذا الشهر.\nالمبلغ المتبقي: ${N(rem)} دينار 🙏`;
+  } else {
+    msg = customMsg
+      ? customMsg.replace('{name}',s.name).replace('{amount}',N(s.monthly))
+      : `السلام عليكم ${s.name}،\nتذكير بدفع اشتراك المولدة لهذا الشهر: ${N(s.monthly)} دينار 🙏`;
+  }
+  window.open(`https://wa.me/964${s.phone.replace(/^0/,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function openSD(id){
+  const s=S.subscribers.find(x=>x.id===id);if(!s)return;
+  const st=pSt(s),debt=dAmt(s),recs=S.receipts.filter(r=>r.subId===id).sort((a,b)=>b.number-a.number);
+  const tp=recs.reduce((a,r)=>a+r.amount,0),pm=recs.filter(r=>r.month===cM()).reduce((a,r)=>a+r.amount,0);
+  document.getElementById('d-av').textContent=s.name[0];document.getElementById('d-av').style.background=avc(s.name);
+  document.getElementById('d-nm').textContent=s.name;document.getElementById('d-amp').textContent=N(s.amps);
+  document.getElementById('d-meta').innerHTML=`<span>📅 ${s.date||'—'}</span><span class="tag ${tycls(s.type)}">${s.type}</span>${s.address?`<span>📍 ${s.address}</span>`:''}`;
+  document.getElementById('d-ph').textContent=s.phone;
+  document.getElementById('d-cont').innerHTML=`<a href="tel:${s.phone}" class="cbtn cc">📞 اتصال</a><a href="https://wa.me/964${s.phone.replace(/^0/,'')}" target="_blank" class="cbtn cw">📲 واتساب</a><button class="cbtn cs" onclick="sendReminder('${s.id}')">✉️ تذكير</button>`;
+  const scfg={'واصل':{ico:'✅',lbl:'واصل',desc:`دفع ${N(pm)} د هذا الشهر`,cls:'stok'},'غير واصل':{ico:'❌',lbl:'لم يدفع',desc:`المطلوب: ${N(s.monthly)} د`,cls:'stno'},'جزئي':{ico:'⚠️',lbl:'جزئي',desc:`دفع ${N(pm)} من ${N(s.monthly)} د — متبقي: ${N(s.monthly-pm)} د`,cls:'stpt'},'عليه دين':{ico:'💸',lbl:'عليه دين',desc:`إجمالي الدين: ${N(debt)} د`,cls:'stdt'}};
+  const sc=scfg[st]||scfg['غير واصل'];
+  const pct=s.monthly>0?Math.round(pm/s.monthly*100):0;
+  document.getElementById('d-stcard').innerHTML=`<div class="stc ${sc.cls}" style="height:100%"><div style="font-size:38px">${sc.ico}</div><div><div style="font-size:16px;font-weight:800">${sc.lbl}</div><div style="font-size:12px;color:var(--tm);margin-top:2px">${sc.desc}</div>${st==='جزئي'?`<div style="margin-top:8px"><div class="prg" style="width:180px"><div class="pf" style="width:${pct}%;background:var(--wn)"></div></div><div style="font-size:10px;color:var(--tm);margin-top:2px">${N(pct)}%</div></div>`:''}</div></div>`;
+  document.getElementById('d-info').innerHTML=`<div class="di"><div class="dil">الأمبيرات</div><div class="div_" style="color:var(--ac)">⚡ ${N(s.amps)} أمبير</div></div><div class="di"><div class="dil">الاشتراك/شهر</div><div class="div_" style="color:var(--pr)">${N(s.monthly)} د</div></div><div class="di"><div class="dil">سعر الأمبير</div><div class="div_">${S.ampRate>0?N(S.ampRate)+' د':'—'}</div></div><div class="di"><div class="dil">النوع</div><div class="div_">${s.type}</div></div><div class="di"><div class="dil">تاريخ الاشتراك</div><div class="div_" style="font-size:13px">${s.date||'—'}</div></div><div class="di"><div class="dil">ملاحظات</div><div class="div_" style="font-size:12px;font-weight:500">${s.notes||'—'}</div></div>`;
+  document.getElementById('d-rct').textContent=N(recs.length)+' وصل';
+  document.getElementById('d-reclist').innerHTML=recs.length?recs.map(r=>`<div class="hi"><div class="hd" style="background:var(--pr)"></div><div style="flex:1"><div style="font-size:12px;font-weight:600">وصل #${N(r.number)} — ${r.month}</div><div style="font-size:10px;color:var(--tm)">${r.date} · ${r.accountant} · ${r.payMethod||'نقداً'}</div></div><div style="font-weight:700;color:var(--pr)">${N(r.amount)} د</div><button class="btn bxs bo" onclick="viewRec('${r.id}')">👁️</button></div>`).join(''):`<div class="empty" style="padding:24px 0"><div class="eic">🧾</div><p>لا توجد وصولات</p></div>`;
+  document.getElementById('d-findet').innerHTML=`<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:6px"><span style="font-size:12px">إجمالي المدفوع</span><strong style="color:var(--pr)">${N(tp)} د</strong></div><div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:6px"><span style="font-size:12px">عدد الوصولات</span><strong>${N(recs.length)}</strong></div><div style="display:flex;justify-content:space-between;padding:8px;background:${debt>0?'#fff5f5':'#f0fff4'};border-radius:6px"><span style="font-size:12px">الدين</span><strong style="color:${debt>0?'var(--dn)':'var(--pr)'}">${debt>0?N(debt)+' د':'لا يوجد ✅'}</strong></div></div>`;
+  document.getElementById('db-rec').onclick=()=>openRFS(id);
+  document.getElementById('db-pay').onclick=()=>openPM(id);
+  document.getElementById('db-wa').onclick=()=>sendReminder(id);
+  document.getElementById('db-edit').onclick=()=>editSub(id);
+  document.getElementById('db-del').onclick=()=>cfm(`حذف ${s.name}؟`,()=>{S.subscribers=S.subscribers.filter(x=>x.id!==id);S.receipts=S.receipts.filter(r=>r.subId!==id);save();go('subscribers');toast('تم الحذف','wn');});
+  go('sub-detail');
+}
+
+// ===== RECEIPTS =====
+function fillSD(){const sel=document.getElementById('nr-sb');if(!sel)return;sel.innerHTML='<option value="">— اختر —</option>'+S.subscribers.map(s=>`<option value="${s.id}">${s.name} — ${s.phone}</option>`).join('');}
+function fillAD(){const ac=['صاحب المولدة',...S.accountants.map(a=>a.name)];['nr-ac','ne-ac'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=ac.map(a=>`<option>${a}</option>`).join('');});}
+function fillRA(){const s=S.subscribers.find(x=>x.id===document.getElementById('nr-sb').value);if(s)document.getElementById('nr-am').value=s.monthly;}
+function addRec(){
+  const sid=document.getElementById('nr-sb').value,amt=parseFloat(document.getElementById('nr-am').value),mo=document.getElementById('nr-mo').value||cM();
+  if(!sid){toast('اختر مشترك','err');return;}if(!amt||amt<=0){toast('أدخل مبلغاً','err');return;}
+  const s=S.subscribers.find(x=>x.id===sid),acc=document.getElementById('nr-ac').value||'صاحب المولدة',pm=document.getElementById('nr-pm').value||'نقداً';
+  const r={id:gid(),number:S.recCtr++,subId:sid,subscriberName:s.name,subscriberPhone:s.phone,amount:amt,month:mo,accountant:acc,payMethod:pm,notes:document.getElementById('nr-nt').value.trim(),date:td(),time:new Date().toLocaleTimeString('ar-IQ'),txId:'MAN'+Date.now().toString().slice(-8)};
+  S.receipts.push(r);addN(`وصل #${r.number} — ${s.name} — ${N(amt)} د`);logA(acc,`وصل #${r.number} للمشترك ${s.name}`);save();cm('m-addrec');rRecs();rDash();toast(`وصل #${r.number} تم`);viewRec(r.id);
+}
+function rRecs(){
+  const q=(document.getElementById('rec-q')?.value||'').toLowerCase(),mf=document.getElementById('rec-fm')?.value||'';
+  const list=S.receipts.filter(r=>{const ms=!q||r.subscriberName.toLowerCase().includes(q)||String(r.number).includes(q);const mm=!mf||r.month===mf;return ms&&mm;}).sort((a,b)=>b.number-a.number);
+  document.getElementById('rec-lbl').textContent=N(list.length)+' وصل';
+  const tb=document.getElementById('rec-tb');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="eic">🧾</div><p>لا توجد وصولات</p></div></td></tr>`;return;}
+  tb.innerHTML=list.map(r=>`<tr><td><span class="badge bb">#${N(r.number)}</span></td><td><strong>${r.subscriberName}</strong></td><td style="font-weight:700;color:var(--pr)">${N(r.amount)} د</td><td>${r.month}</td><td><span class="badge bgr">${r.payMethod||'نقداً'}</span></td><td>${r.accountant}</td><td style="font-size:11px;color:var(--tm)">${r.date}</td><td><div style="display:flex;gap:4px"><button class="btn bxs bo" onclick="viewRec('${r.id}')">👁️</button><button class="btn bxs bd_" onclick="delRec('${r.id}')">🗑️</button></div></td></tr>`).join('');
+}
+function viewRec(id){
+  curRecId=id;const r=S.receipts.find(x=>x.id===id);if(!r)return;
+  const cfg=S.settings,bc=String(r.number).padStart(8,'0');
+  document.getElementById('rec-print').innerHTML=`<div class="receipt"><div class="rl">⚡ ${cfg.genName}</div><div style="text-align:center;font-size:11px;color:#666;margin-top:2px">${cfg.ownerName} — ${cfg.phone}</div><div style="text-align:center;font-size:10px;color:#999">${cfg.address}</div><hr class="rdiv"><div class="rrow"><span>رقم الوصل</span><strong>#${N(r.number)}</strong></div><div class="rrow"><span>المشترك</span><strong>${r.subscriberName}</strong></div><div class="rrow"><span>الهاتف</span><strong>${r.subscriberPhone}</strong></div><div class="rrow"><span>شهر الاشتراك</span><strong>${r.month}</strong></div><div class="rrow"><span>طريقة الدفع</span><strong>${r.payMethod||'نقداً'}</strong></div><div class="rrow"><span>التاريخ</span><strong>${r.date}</strong></div><div class="rrow"><span>المحاسب</span><strong>${r.accountant}</strong></div>${r.txId?`<div class="rrow"><span>رقم العملية</span><strong style="font-size:10px;font-family:monospace">${r.txId}</strong></div>`:''}<hr class="rdiv"><div class="rtot">${N(r.amount)} دينار عراقي</div><div class="rbar">▌▌▌║▌▌║▌║▌▌║▌▌<br>${bc}</div><div style="text-align:center;font-size:9px;color:#aaa;margin-top:6px">${cfg.recFooter||'نظام مولدتي الإلكتروني'}</div></div>`;
+  om('m-viewrec');
+}
+function sendRecWa(){if(!curRecId)return;const r=S.receipts.find(x=>x.id===curRecId);if(!r)return;window.open(`https://wa.me/964${r.subscriberPhone.replace(/^0/,'')}?text=${encodeURIComponent(`🧾 وصل اشتراك\n——\n#${r.number}\n${r.subscriberName}\n${N(r.amount)} دينار\n${r.month}\n${r.payMethod||'نقداً'}\n${r.date}\n——\nشكراً 🙏`)}`,'_blank');}
+function delRec(id){cfm('حذف الوصل؟',()=>{S.receipts=S.receipts.filter(r=>r.id!==id);save();rRecs();rDash();toast('تم الحذف','wn');});}
+
+// ===== DEBTS =====
+function rDebts(){
+  updB();const q=(document.getElementById('dbt-q')?.value||'').toLowerCase();
+  const list=S.subscribers.filter(s=>{const st=pSt(s);const m=!q||s.name.toLowerCase().includes(q)||s.phone.includes(q);return st!=='واصل'&&m;});
+  document.getElementById('dc-cnt').textContent=N(list.length);
+  const tot=list.reduce((a,s)=>{const debt=dAmt(s),pm=S.receipts.filter(r=>r.subId===s.id&&r.month===cM()).reduce((x,r)=>x+r.amount,0);return a+debt+Math.max(0,s.monthly-pm);},0);
+  document.getElementById('dc-tot').textContent=N(tot);
+  document.getElementById('dc-old').textContent=list.length?list[0].date?.slice(0,7)||'—':'—';
+  const tb=document.getElementById('dbt-tb');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="eic">✅</div><h3>لا توجد ديون</h3></div></td></tr>`;return;}
+  tb.innerHTML=list.map(s=>{
+    const st=pSt(s),debt=dAmt(s),pm=S.receipts.filter(r=>r.subId===s.id&&r.month===cM()).reduce((a,r)=>a+r.amount,0);
+    const ow=st==='عليه دين'?debt:Math.max(0,s.monthly-pm);
+    return `<tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:30px;height:30px;border-radius:50%;background:${avc(s.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px">${s.name[0]}</div><strong style="cursor:pointer;color:var(--pr)" onclick="openSD('${s.id}')">${s.name}</strong></div></td><td><a href="tel:${s.phone}" style="color:var(--tx);font-weight:600;text-decoration:none">${s.phone}</a><br><a href="https://wa.me/964${s.phone.replace(/^0/,'')}" target="_blank" style="font-size:10px;color:#276749">📲 واتساب</a></td><td style="font-weight:700;color:var(--dn)">${N(ow)} د</td><td>${stBadge(st)}</td><td><span class="tag ${tycls(s.type)}">${s.type}</span></td><td><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#ffc658);font-size:13px;font-weight:900;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1">${N(s.amps)}<span style="font-size:6px">أمبير</span></div></td><td><div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn bsm bp" onclick="openRFS('${s.id}')">💰 تسديد</button><button class="btn bsm bdk" onclick="openPM('${s.id}')">💳</button><button class="btn bsm bw" onclick="sendReminder('${s.id}')">📲</button></div></td></tr>`;
+  }).join('');
+}
+function notifyAll(){const l=S.subscribers.filter(s=>pSt(s)!=='واصل');if(!l.length){toast('الكل مدفوع ✅');return;}l.forEach(s=>sendReminder(s.id));toast(`فتح واتساب لـ ${N(l.length)} مشترك`);}
+
+// ===== EXPENSES =====
+function addExp(){
+  const amt=parseFloat(document.getElementById('ne-am').value);if(!amt||amt<=0){toast('أدخل مبلغاً','err');return;}
+  const acc=document.getElementById('ne-ac').value||'صاحب المولدة';
+  const exp={id:gid(),type:document.getElementById('ne-ty').value,amount:amt,desc:document.getElementById('ne-ds').value.trim(),date:document.getElementById('ne-dt').value||td(),accountant:acc};
+  S.expenses.push(exp);logA(acc,`مصروف: ${exp.type} — ${N(amt)} د`);addN(`مصروف: ${exp.type} — ${N(amt)} د`);
+  save();cm('m-addexp');rExps();rDash();toast('تم إضافة المصروف');
+  ['ne-am','ne-ds'].forEach(id=>document.getElementById(id).value='');
+}
+function rExps(){
+  const mf=document.getElementById('exp-fm')?.value||cM();
+  const list=S.expenses.filter(e=>!mf||e.date.startsWith(mf));
+  const cats={وقود:0,صيانة:0,راتب:0,أخرى:0};list.forEach(e=>cats[e.type]=(cats[e.type]||0)+e.amount);
+  ['f','m','s','o'].forEach((k,i)=>document.getElementById('ex-'+k).textContent=N(Object.values(cats)[i]));
+  const tot=list.reduce((a,e)=>a+e.amount,0);document.getElementById('exp-lbl').textContent=`الإجمالي: ${N(tot)} د`;
+  const tb=document.getElementById('exp-tb');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="eic">💸</div><p>لا توجد مصاريف</p></div></td></tr>`;return;}
+  const ic={وقود:'⛽',صيانة:'🔧',راتب:'💼',أخرى:'📦'};
+  tb.innerHTML=list.sort((a,b)=>b.date.localeCompare(a.date)).map((e,i)=>`<tr><td>${N(i+1)}</td><td>${ic[e.type]||'📦'} ${e.type}</td><td>${e.desc||'—'}</td><td style="font-weight:700;color:var(--dn)">${N(e.amount)} د</td><td style="font-size:11px">${e.date}</td><td>${e.accountant}</td><td><button class="btn bxs bd_" onclick="delExp('${e.id}')">🗑️</button></td></tr>`).join('');
+}
+function delExp(id){cfm('حذف المصروف؟',()=>{S.expenses=S.expenses.filter(e=>e.id!==id);save();rExps();rDash();toast('تم الحذف','wn');});}
+
+// ===== REPORTS =====
+function rReports(){
+  const rv=S.receipts.reduce((a,r)=>a+r.amount,0),ex=S.expenses.reduce((a,e)=>a+e.amount,0),pr=rv-ex;
+  document.getElementById('r-rev').textContent=N(rv);document.getElementById('r-exp').textContent=N(ex);
+  const pe=document.getElementById('r-pro');pe.textContent=N(pr);pe.style.color=pr>=0?'var(--pr)':'var(--dn)';
+  const cats={وقود:0,صيانة:0,راتب:0,أخرى:0};S.expenses.forEach(e=>cats[e.type]=(cats[e.type]||0)+e.amount);
+  const me=Math.max(...Object.values(cats),1),ec={وقود:'#f5a623',صيانة:'#2b6cb0',راتب:'#1a6b3c',أخرى:'#718096'};
+  document.getElementById('r-ec').innerHTML=Object.entries(cats).map(([k,v])=>`<div class="bar-item"><div class="bar-label"><span>${k}</span><span>${N(v)} د</span></div><div class="bar-track"><div class="bar-fill" style="width:${v/me*100}%;background:${ec[k]}"></div></div></div>`).join('')||'<div class="empty"><p>لا توجد بيانات</p></div>';
+  const types={};S.subscribers.forEach(s=>types[s.type]=(types[s.type]||0)+1);
+  const mt=Math.max(...Object.values(types),1),tc={ذهبي:'#f6d860',سكني:'#9ae6b4',تجاري:'#90cdf4',عادي:'#cbd5e0'};
+  document.getElementById('r-tc').innerHTML=Object.entries(types).map(([k,v])=>`<div class="bar-item"><div class="bar-label"><span>${k}</span><span>${N(v)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${v/mt*100}%;background:${tc[k]||'#718096'}"></div></div></div>`).join('')||'<div class="empty"><p>لا توجد بيانات</p></div>';
+  const tot=S.subscribers.length,w=S.subscribers.filter(s=>pSt(s)==='واصل').length,g=S.subscribers.filter(s=>pSt(s)==='غير واصل').length,j=S.subscribers.filter(s=>pSt(s)==='جزئي').length,d=S.subscribers.filter(s=>pSt(s)==='عليه دين').length;
+  const pct=tot?Math.round(w/tot*100):0;
+  document.getElementById('r-pc').innerHTML=`<div style="text-align:center;margin-bottom:14px"><div style="font-size:44px;font-weight:900;color:var(--pr)">${N(pct)}%</div><div style="font-size:12px;color:var(--tm)">نسبة الواصلين</div></div><div class="prg"><div class="pf" style="width:${pct}%;background:var(--pr)"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px"><div style="text-align:center;padding:6px;background:#f0fff4;border-radius:6px;font-size:11px">✅ واصل: ${N(w)}</div><div style="text-align:center;padding:6px;background:#fff5f5;border-radius:6px;font-size:11px">❌ غير واصل: ${N(g)}</div><div style="text-align:center;padding:6px;background:#fffbeb;border-radius:6px;font-size:11px">⚠️ جزئي: ${N(j)}</div><div style="text-align:center;padding:6px;background:#fff5f5;border-radius:6px;font-size:11px">💸 دين: ${N(d)}</div></div>`;
+}
+function stab(show,hide,el){document.getElementById(show).style.display='';document.getElementById(hide).style.display='none';document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');rReports();}
+
+// ===== PRICING =====
+function rPricing(){
+  if(S.ampRate>0)document.getElementById('amp-r').value=S.ampRate;
+  const tb=document.getElementById('prc-tb');
+  tb.innerHTML=S.subscribers.length?S.subscribers.map(s=>{
+    const formula = S.ampRate>0 ? `${N(s.amps)} × ${N(S.ampRate)}` : '—';
+    const calc    = S.ampRate>0 ? Math.round(S.ampRate*s.amps) : s.monthly;
+    return `<tr>
+      <td><strong>${s.name}</strong><div style="font-size:10px;color:var(--tm)">${s.type}</div></td>
+      <td style="text-align:center">
+        <div style="display:inline-flex;flex-direction:column;align-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f5a623,#ffc658);font-size:13px;font-weight:900;color:#fff;justify-content:center;line-height:1.1">
+          ${N(s.amps)}<span style="font-size:6px">أمبير</span>
+        </div>
+      </td>
+      <td style="color:var(--ac);font-weight:700">${S.ampRate>0?N(S.ampRate)+' د':'—'}</td>
+      <td style="font-weight:900;color:var(--pr);font-size:15px">${N(s.monthly)} د</td>
+      <td style="font-size:11px;color:var(--tm);font-family:monospace">${formula} = <strong style="color:var(--pr)">${S.ampRate>0?N(calc)+' د':'—'}</strong></td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="5"><div class="empty"><p>لا يوجد مشتركون</p></div></td></tr>`;
+  const c=document.getElementById('price-list');
+  c.innerHTML=S.pricings.length?`<div class="card"><div class="ch"><span class="ct">التسعيرات المخصصة</span></div><div class="tw"><table><thead><tr><th>الاسم</th><th>النوع</th><th>لكل أمبير</th><th>ثابت</th><th></th></tr></thead><tbody>${S.pricings.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.type}</td><td>${N(p.perAmp)} د</td><td>${N(p.fixed)} د</td><td><button class="btn bxs bd_" onclick="delPrice('${p.id}')">🗑️</button></td></tr>`).join('')}</tbody></table></div></div>`:`<div class="card"><div class="cb"><div class="empty"><div class="eic">💰</div><p>لا توجد تسعيرات مخصصة</p></div></div></div>`;
+}
+function addPrice(){const nm=document.getElementById('np-nm').value.trim();if(!nm){toast('أدخل اسم التسعيرة','err');return;}S.pricings.push({id:gid(),name:nm,type:document.getElementById('np-ty').value,perAmp:parseFloat(document.getElementById('np-pa').value)||0,fixed:parseFloat(document.getElementById('np-fx').value)||0,date:document.getElementById('np-dt').value||td()});save();cm('m-addprice');rPricing();toast('تم إضافة التسعيرة');}
+function delPrice(id){cfm('حذف؟',()=>{S.pricings=S.pricings.filter(p=>p.id!==id);save();rPricing();toast('تم الحذف','wn');});}
+
+// ===== ACCOUNTANTS =====
+function addAcc(){const nm=document.getElementById('na-nm').value.trim();if(!nm){toast('أدخل الاسم','err');return;}S.accountants.push({id:gid(),name:nm,phone:document.getElementById('na-ph').value.trim(),perms:{receipts:document.getElementById('na-p1').checked,subscribers:document.getElementById('na-p2').checked,expenses:document.getElementById('na-p3').checked}});save();cm('m-addacc');rAccs();toast('تم إضافة المحاسب');}
+function rAccs(){
+  document.getElementById('acc-list').innerHTML=S.accountants.length?S.accountants.map(a=>`<div class="card" style="margin-bottom:12px"><div class="cb"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:36px;height:36px;border-radius:50%;background:${avc(a.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">${a.name[0]}</div><div style="flex:1"><div style="font-weight:700">${a.name}</div><div style="font-size:11px;color:var(--tm)">${a.phone||'—'}</div></div><button class="btn bxs bd_" onclick="delAcc('${a.id}')">🗑️</button></div><div style="display:flex;gap:4px;flex-wrap:wrap">${a.perms.receipts?'<span class="badge bg_">وصولات</span>':''}${a.perms.subscribers?'<span class="badge bb">مشتركون</span>':''}${a.perms.expenses?'<span class="badge bo_">مصاريف</span>':''}</div></div></div>`).join(''):`<div class="card"><div class="cb"><div class="empty"><div class="eic">👤</div><h3>لا يوجد محاسبون</h3></div></div></div>`;
+  document.getElementById('acc-log').innerHTML=S.activityLog.slice(0,25).map(l=>`<tr><td>${l.acc}</td><td style="font-size:11px">${l.act}</td><td style="font-size:10px;color:var(--tm)">${l.time}</td></tr>`).join('')||`<tr><td colspan="3"><div class="empty"><p>لا توجد سجلات</p></div></td></tr>`;
+}
+function delAcc(id){cfm('حذف المحاسب؟',()=>{S.accountants=S.accountants.filter(a=>a.id!==id);save();rAccs();toast('تم الحذف','wn');});}
+
+// ===== NOTIFICATIONS =====
+function rNotifs(){document.getElementById('notif-list').innerHTML=S.notifications.length?S.notifications.map(n=>`<div style="padding:10px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:500">${n.msg}</div><div style="font-size:10px;color:var(--tm);margin-top:2px">${n.time}</div></div><span class="badge bg_">جديد</span></div>`).join(''):`<div class="empty"><div class="eic">🔔</div><p>لا توجد إشعارات</p></div>`;}
+function clearNotifs(){S.notifications=[];save();rNotifs();updB();toast('تم المسح');}
+
+// ===== SETTINGS =====
+function lSettings(){
+  const ss = S.settings;
+  // Basic fields
+  const setVal = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  setVal('set-gn', ss.genName);
+  setVal('set-ow', ss.ownerName);
+  setVal('set-ph', ss.phone);
+  setVal('set-ad', ss.address);
+  setVal('set-ph2', ss.phone2);
+  setVal('set-hrs', ss.hours);
+  setVal('set-own-ph', ss.ownerPhone);
+  setVal('set-rec-name', ss.recName);
+  setVal('set-footer', ss.recFooter);
+  setVal('set-wa-msg', ss.waMsg);
+  // Theme radio
+  const theme = localStorage.getItem('DK-mode')||'light';
+  const tr = document.getElementById('opt-'+theme);
+  if(tr) tr.checked = true;
+  // Number format radio
+  const nr = document.getElementById('opt-num-'+(NF||'ar'));
+  if(nr) nr.checked = true;
+  // Reminder day
+  const rd = document.getElementById('set-remind-day');
+  if(rd && ss.remindDay) rd.value = ss.remindDay;
+  // Checkbox toggles
+  const setChk = (id, val) => { const el=document.getElementById(id); if(el) el.checked = val!==false; };
+  setChk('set-notif-unpaid', ss.notifUnpaid);
+  setChk('set-notif-rec', ss.notifRec);
+  setChk('set-notif-exp', ss.notifExp);
+  // Sidebar name/avatar
+  document.getElementById('uname').textContent = ss.ownerName||'صاحب المولدة';
+  document.getElementById('uav').textContent = (ss.ownerName||'م')[0];
+  // Settings summary
+  const sumEl = document.getElementById('settings-summary');
+  if(sumEl) sumEl.innerHTML = [
+    ['⚡ اسم المولدة', ss.genName||'غير محدد'],
+    ['👤 الصاحب', ss.ownerName||'غير محدد'],
+    ['📞 الهاتف', ss.phone||'غير محدد'],
+    ['📍 العنوان', ss.address||'غير محدد'],
+    ['🕐 ساعات العمل', ss.hours||'غير محدد'],
+  ].map(([l,v])=>`<div style="display:flex;justify-content:space-between"><span style="color:var(--tm)">${l}</span><strong style="font-size:12px">${v}</strong></div>`).join('');
+  // Quick stats
+  const qsEl = document.getElementById('quick-stats');
+  if(qsEl) {
+    const paid = S.subscribers.filter(s=>pSt(s)==='واصل').length;
+    const totalRev = S.receipts.reduce((a,r)=>a+r.amount,0);
+    const totalExp = S.expenses.reduce((a,r)=>a+r.amount,0);
+    qsEl.innerHTML = [
+      ['👥 المشتركون', N(S.subscribers.length)],
+      ['✅ المدفوعون هذا الشهر', N(paid)],
+      ['💰 إجمالي الإيرادات', N(totalRev)+' د'],
+      ['💸 إجمالي المصاريف', N(totalExp)+' د'],
+      ['🧾 عدد الوصولات', N(S.receipts.length)],
+    ].map(([l,v])=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)"><span style="color:var(--tm)">${l}</span><strong>${v}</strong></div>`).join('');
+  }
+}
+
+function applyThemeOpt(val){
+  if(val==='dark'){ document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('DK','1'); }
+  else if(val==='light'){ document.documentElement.setAttribute('data-theme','light'); localStorage.setItem('DK','0'); }
+  else { const sys=window.matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.setAttribute('data-theme',sys?'dark':'light'); }
+  localStorage.setItem('DK-mode', val);
+}
+function applyLang(v){ /* future */ }
+
+function saveSettings(){
+  const gv = id => { const el=document.getElementById(id); return el?el.value.trim():''; };
+  const gc = id => { const el=document.getElementById(id); return el?el.checked:true; };
+  S.settings.genName     = gv('set-gn')||'مولدتي';
+  S.settings.ownerName   = gv('set-ow')||'صاحب المولدة';
+  S.settings.phone       = gv('set-ph');
+  S.settings.address     = gv('set-ad');
+  S.settings.phone2      = gv('set-ph2');
+  S.settings.hours       = gv('set-hrs');
+  S.settings.ownerPhone  = gv('set-own-ph');
+  S.settings.recName     = gv('set-rec-name');
+  S.settings.recFooter   = gv('set-footer');
+  S.settings.waMsg       = gv('set-wa-msg');
+  S.settings.remindDay   = document.getElementById('set-remind-day')?.value||'5';
+  S.settings.notifUnpaid = gc('set-notif-unpaid');
+  S.settings.notifRec    = gc('set-notif-rec');
+  S.settings.notifExp    = gc('set-notif-exp');
+  save();
+  lSettings();
+  // Show success message
+  const msg = document.getElementById('set-save-msg');
+  if(msg){ msg.style.display='block'; setTimeout(()=>msg.style.display='none', 3000); }
+  toast('✅ تم حفظ الإعدادات');
+  addN('تم تحديث إعدادات النظام');
+}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mawlidati-'+td()+'.json';a.click();toast('تم التصدير');}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{Object.assign(S,JSON.parse(ev.target.result));save();go('dashboard');toast('تم الاستيراد');}catch{toast('خطأ في الملف','err');}};r.readAsText(f);}
+function resetAll(){cfm('⚠️ حذف جميع البيانات نهائياً؟',()=>{localStorage.removeItem('mawlidati_v3');load();go('dashboard');toast('تم الحذف','wn');});}
+
+// ===== DASHBOARD =====
+function rDash(){
+  updB();const tot=S.subscribers.length;
+  const mRev=S.receipts.filter(r=>r.date.startsWith(cM())).reduce((a,r)=>a+r.amount,0);
+  const mExp=S.expenses.filter(e=>e.date.startsWith(cM())).reduce((a,e)=>a+e.amount,0);
+  const dbt=S.subscribers.filter(s=>pSt(s)!=='واصل').reduce((a,s)=>{const debt=dAmt(s),pm=S.receipts.filter(r=>r.subId===s.id&&r.month===cM()).reduce((x,r)=>x+r.amount,0);return a+debt+Math.max(0,s.monthly-pm);},0);
+  document.getElementById('ds-tot').textContent=N(tot);document.getElementById('ds-rev').textContent=N(mRev);document.getElementById('ds-dbt').textContent=N(dbt);document.getElementById('ds-exp').textContent=N(mExp);
+  const w=S.subscribers.filter(s=>pSt(s)==='واصل').length,g=S.subscribers.filter(s=>pSt(s)==='غير واصل').length,j=S.subscribers.filter(s=>pSt(s)==='جزئي').length,d=S.subscribers.filter(s=>pSt(s)==='عليه دين').length;
+  document.getElementById('d-chart').innerHTML=tot?['واصل','غير واصل','جزئي','عليه دين'].map((l,i)=>{const v=[w,g,j,d][i],c=['var(--pr)','var(--dn)','var(--wn)','#c53030'][i],e=['✅','❌','⚠️','💸'][i];return v>0?`<div class="bar-item"><div class="bar-label"><span>${e} ${l}</span><span>${N(v)} (${N(Math.round(v/tot*100))}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${v/tot*100}%;background:${c}"></div></div></div>`:''}).join(''):`<div class="empty"><p>لا توجد بيانات</p></div>`;
+  const rr=S.receipts.slice(-5).reverse();
+  document.getElementById('d-recs').innerHTML=rr.length?rr.map(r=>`<div style="display:flex;align-items:center;padding:9px 16px;border-bottom:1px solid var(--bd)"><div style="width:30px;height:30px;border-radius:50%;background:${avc(r.subscriberName)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px;margin-left:8px">${r.subscriberName[0]}</div><div style="flex:1"><div style="font-size:12px;font-weight:600">${r.subscriberName}</div><div style="font-size:10px;color:var(--tm)">${r.date} · ${r.payMethod||'نقداً'}</div></div><div style="font-weight:700;color:var(--pr)">${N(r.amount)} د</div></div>`).join(''):`<div class="empty"><div class="eic">🧾</div><p>لا توجد وصولات</p></div>`;
+  const up=S.subscribers.filter(s=>pSt(s)!=='واصل').slice(0,5);
+  document.getElementById('d-unpaid').innerHTML=up.length?up.map(s=>`<div style="display:flex;align-items:center;padding:9px 16px;border-bottom:1px solid var(--bd);cursor:pointer" onclick="openSD('${s.id}')"><div style="width:30px;height:30px;border-radius:50%;background:${avc(s.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px;margin-left:8px">${s.name[0]}</div><div style="flex:1"><div style="font-size:12px;font-weight:600">${s.name}</div><div style="font-size:10px;color:var(--tm)">${s.phone}</div></div><div style="text-align:left">${stBadge(pSt(s))}<div style="font-size:10px;color:var(--dn);font-weight:700;margin-top:2px">${N(s.monthly)} د</div></div></div>`).join(''):`<div class="empty"><div class="eic">✅</div><p>الكل مدفوع</p></div>`;
+  const prf=mRev-mExp;
+  document.getElementById('d-fin').innerHTML=`<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:6px"><span style="font-size:12px">إيرادات الشهر</span><strong style="color:var(--pr)">${N(mRev)} د</strong></div><div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:6px"><span style="font-size:12px">مصاريف الشهر</span><strong style="color:var(--dn)">${N(mExp)} د</strong></div><div style="display:flex;justify-content:space-between;padding:8px;background:${prf>=0?'#f0fff4':'#fff5f5'};border-radius:6px"><span style="font-size:12px">صافي الربح</span><strong style="color:${prf>=0?'var(--pr)':'var(--dn)'}">${N(prf)} د</strong></div><div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg);border-radius:6px"><span style="font-size:12px">إجمالي الديون</span><strong style="color:var(--wn)">${N(dbt)} د</strong></div></div>`;
+}
+
+// ===== EXPORT SUBSCRIBERS TO EXCEL =====
+function exportSubsExcel(){
+  if(!window.XLSX){toast('مكتبة Excel غير محملة','err');return;}
+  const ws_data=[['الاسم','الهاتف','العنوان','الأمبيرات','نوع الاشتراك','الاشتراك/شهر','الحالة','تاريخ الاشتراك','ملاحظات']];
+  S.subscribers.forEach(s=>ws_data.push([s.name,s.phone,s.address||'',s.amps,s.type,s.monthly,pSt(s),s.date||'',s.notes||'']));
+  const ws=XLSX.utils.aoa_to_sheet(ws_data);
+  ws['!cols']=[{wch:20},{wch:15},{wch:20},{wch:10},{wch:12},{wch:15},{wch:12},{wch:14},{wch:20}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'المشتركون');
+  XLSX.writeFile(wb,'مشتركون-مولدتي-'+td()+'.xlsx');toast('تم تصدير Excel ✅');
+}
+
+// ===== IMPORT EXCEL/CSV =====
+let xlData=[],xlHeaders=[],xlMapping={};
+const SYS_FIELDS=[
+  {key:'name',label:'الاسم',required:true},
+  {key:'phone',label:'رقم الهاتف',required:true},
+  {key:'amps',label:'عدد الأمبيرات',required:false},
+  {key:'monthly',label:'الاشتراك الشهري',required:false},
+  {key:'address',label:'العنوان',required:false},
+  {key:'type',label:'نوع الاشتراك',required:false},
+  {key:'notes',label:'ملاحظات',required:false},
+];
+
+function downloadTemplate(fmt){
+  if(!window.XLSX){toast('مكتبة Excel غير محملة','err');return;}
+  const data=[['الاسم','رقم الهاتف','العنوان','الأمبيرات','نوع الاشتراك','الاشتراك الشهري','ملاحظات'],
+              ['أحمد علي','07700000001','حي النور - شارع 5',5,'سكني',50000,'مشترك قديم'],
+              ['محمد حسن','07700000002','حي الجامعة',8,'تجاري',80000,''],
+              ['فاطمة كريم','07700000003','حي المعلمين',3,'عادي',30000,'']];
+  if(fmt==='csv'){
+    const csv=data.map(r=>r.join(',')).join('\n');
+    const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نموذج-مشتركين.csv';a.click();
+  } else {
+    const ws=XLSX.utils.aoa_to_sheet(data);
+    ws['!cols']=[{wch:20},{wch:15},{wch:20},{wch:10},{wch:12},{wch:15},{wch:20}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'مشتركون');
+    XLSX.writeFile(wb,'نموذج-مشتركين.xlsx');
+  }
+  toast('تم تحميل النموذج');
+}
+
+function handleFileSelect(input){if(input.files[0])processFile(input.files[0]);}
+function handleDrop(e){e.preventDefault();document.getElementById('xl-zone').classList.remove('drag');if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);}
+
+function processFile(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      let data;
+      if(ext==='csv'){
+        const text=ev.target.result;
+        const rows=text.split('\n').filter(r=>r.trim());
+        data=rows.map(r=>r.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));
+      } else {
+        if(!window.XLSX){toast('مكتبة XLSX غير محملة','err');return;}
+        const wb=XLSX.read(ev.target.result,{type:'binary'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      }
+      if(!data||data.length<2){toast('الملف فارغ أو لا يحتوي على بيانات','err');return;}
+      xlHeaders=data[0].map(h=>String(h).trim());
+      xlData=data.slice(1).filter(r=>r.some(c=>c!==''&&c!==null&&c!==undefined));
+      xlMapping={};
+      // Auto-detect columns
+      xlHeaders.forEach((h,i)=>{
+        const hl=h.toLowerCase();
+        if(hl.includes('اسم')||hl.includes('name'))xlMapping.name=i;
+        else if(hl.includes('هاتف')||hl.includes('phone')||hl.includes('موبايل')||hl.includes('جوال'))xlMapping.phone=i;
+        else if(hl.includes('امبير')||hl.includes('أمبير')||hl.includes('amp'))xlMapping.amps=i;
+        else if(hl.includes('شهر')||hl.includes('اشتراك')||hl.includes('monthly')||hl.includes('مبلغ'))xlMapping.monthly=i;
+        else if(hl.includes('عنوان')||hl.includes('address'))xlMapping.address=i;
+        else if(hl.includes('نوع')||hl.includes('type'))xlMapping.type=i;
+        else if(hl.includes('ملاحظ')||hl.includes('note'))xlMapping.notes=i;
+      });
+      showMapping();
+    }catch(err){toast('خطأ في قراءة الملف: '+err.message,'err');console.error(err);}
+  };
+  if(ext==='csv')reader.readAsText(file,'UTF-8');
+  else reader.readAsBinaryString(file);
+}
+
+function showMapping(){
+  document.getElementById('xl-mapping').style.display='';
+  document.getElementById('xl-result').style.display='none';
+  document.getElementById('xl-count').textContent=N(xlData.length);
+  // Column mapping UI
+  const grid=document.getElementById('xl-map-grid');
+  grid.innerHTML=SYS_FIELDS.map(f=>`
+    <div class="map-row">
+      <div class="map-lbl">${f.label}${f.required?' *':''}</div>
+      <select id="map-${f.key}" style="margin:0;padding:8px 12px;font-size:13px">
+        <option value="-1">${f.required?'-- اختر عمود --':'-- غير محدد --'}</option>
+        ${xlHeaders.map((h,i)=>`<option value="${i}" ${xlMapping[f.key]===i?'selected':''}>${h}</option>`).join('')}
+      </select>
+    </div>`).join('');
+  // Preview table
+  const preview=xlData.slice(0,5);
+  document.getElementById('xl-preview-table').innerHTML=`<table><thead><tr>${xlHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${preview.map(r=>`<tr>${xlHeaders.map((_,i)=>`<td style="font-size:11px">${r[i]||''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function importMapped(){
+  // Read current mapping from selects
+  SYS_FIELDS.forEach(f=>{
+    const sel=document.getElementById('map-'+f.key);
+    if(sel){const v=parseInt(sel.value);xlMapping[f.key]=v===-1?undefined:v;}
+  });
+  if(xlMapping.name===undefined||xlMapping.name===-1){toast('يرجى تحديد عمود الاسم','err');return;}
+  if(xlMapping.phone===undefined||xlMapping.phone===-1){toast('يرجى تحديد عمود الهاتف','err');return;}
+  let added=0,skipped=0,errors=[];
+  xlData.forEach((row,idx)=>{
+    const name=String(row[xlMapping.name]||'').trim();
+    const phone=String(row[xlMapping.phone]||'').trim();
+    if(!name||!phone){skipped++;return;}
+    // Check duplicate phone
+    if(S.subscribers.find(s=>s.phone===phone)){errors.push(`صف ${idx+2}: رقم ${phone} موجود مسبقاً`);skipped++;return;}
+    const amps=xlMapping.amps!==undefined?parseFloat(row[xlMapping.amps])||3:3;
+    const monthly_raw=xlMapping.monthly!==undefined?parseFloat(row[xlMapping.monthly])||0:0;
+    const monthly=monthly_raw>0?monthly_raw:(S.ampRate>0?Math.round(S.ampRate*amps):0);
+    const type_raw=xlMapping.type!==undefined?String(row[xlMapping.type]||'').trim():'عادي';
+    const typeMap={'ذهبي':'ذهبي','سكني':'سكني','تجاري':'تجاري','عادي':'عادي','gold':'ذهبي','residential':'سكني','commercial':'تجاري','standard':'عادي'};
+    const type=typeMap[type_raw]||'عادي';
+    S.subscribers.push({id:gid(),name,phone,address:xlMapping.address!==undefined?String(row[xlMapping.address]||'').trim():'',amps,monthly,type,date:td(),notes:xlMapping.notes!==undefined?String(row[xlMapping.notes]||'').trim():''});
+    added++;
+  });
+  save();updB();
+  const resEl=document.getElementById('xl-result');resEl.style.display='';
+  resEl.innerHTML=`<div style="background:${added>0?'#f0fff4':'#fff5f5'};border:2px solid ${added>0?'#9ae6b4':'#feb2b2'};border-radius:var(--rs);padding:16px 20px">
+    <div style="font-size:16px;font-weight:800;margin-bottom:8px">${added>0?'✅':'⚠️'} نتيجة الاستيراد</div>
+    <div style="font-size:13px">✅ تم استيراد: <strong>${N(added)}</strong> مشترك</div>
+    ${skipped>0?`<div style="font-size:13px;margin-top:4px">⏭️ تم تخطي: <strong>${N(skipped)}</strong> صف</div>`:''}
+    ${errors.length>0?`<div style="margin-top:8px;font-size:12px;color:var(--dn);max-height:100px;overflow-y:auto">${errors.slice(0,5).map(e=>`<div>• ${e}</div>`).join('')}${errors.length>5?`<div>... و ${N(errors.length-5)} أخرى</div>`:''}</div>`:''}
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn bp" onclick="go('subscribers')">👥 عرض المشتركين</button>
+      <button class="btn bo" onclick="resetImport()">🔄 استيراد ملف آخر</button>
+    </div>
+  </div>`;
+  if(added>0){addN(`تم استيراد ${N(added)} مشترك من Excel`);toast(`✅ تم استيراد ${N(added)} مشترك`);}
+  else toast('لم يتم استيراد أي مشترك','wn');
+}
+
+function resetImport(){
+  xlData=[];xlHeaders=[];xlMapping={};
+  document.getElementById('xl-mapping').style.display='none';
+  document.getElementById('xl-result').style.display='none';
+  document.getElementById('xl-file').value='';
+}
+
+// ===== PAYMENT =====
+let PS={method:null,subId:null,amount:0,lastRecId:null,otpSent:false,otpCode:null};
+const PMC={
+  visa:{label:'Visa',type:'card',grad:'linear-gradient(135deg,#1a1f71,#2563eb)',logo:'VISA'},
+  mastercard:{label:'Mastercard',type:'card',grad:'linear-gradient(135deg,#1a1a1a,#434343)',logo:'MC'},
+  zaincash:{label:'زين كاش',type:'wallet',color:'#e31e24',logo:'ZAIN CASH'},
+  nasswallet:{label:'NassWallet',type:'wallet',color:'#8e44ad',logo:'NASS'},
+  rafidain:{label:'بنك الرافدين',type:'bank',color:'#1a5276',account:'IQ12 RAFI 0000 0000 0000 0001',branch:'بنك الرافدين — فرع الموصل'},
+  fib:{label:'FIB',type:'bank',color:'#f39c12',account:'IQ34 FIBI 0000 0000 0000 0002',branch:'First Iraqi Bank — فرع الموصل'},
+};
+function openPM(sid){
+  const s=S.subscribers.find(x=>x.id===sid);if(!s)return;
+  PS={method:null,subId:sid,amount:s.monthly,lastRecId:null,otpSent:false,otpCode:null};
+  ['ps1','ps2c','ps2w','ps2b','ps3','ps4','ps5'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('ps1').style.display='';document.getElementById('py-footer').style.display='';document.getElementById('py-submit').style.display='none';
+  document.querySelectorAll('.pmc').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('py-amt').textContent=N(s.monthly)+' د.ع';document.getElementById('py-nm').textContent=s.name+' — '+s.phone;document.getElementById('py-sub').textContent='اختر طريقة الدفع';
+  om('m-payment');
+}
+function selPM(m){
+  PS.method=m;document.querySelectorAll('.pmc').forEach(c=>c.classList.remove('sel'));document.getElementById('pm-'+m).classList.add('sel');
+  const cfg=PMC[m];document.getElementById('ps1').style.display='none';document.getElementById('py-submit').style.display='';document.getElementById('py-sub').textContent='الدفع عبر '+cfg.label;
+  ['ps2c','ps2w','ps2b'].forEach(id=>document.getElementById(id).style.display='none');
+  if(cfg.type==='card'){
+    document.getElementById('ps2c').style.display='';document.getElementById('crd-prev').style.background=cfg.grad;
+    document.getElementById('pv-logo').textContent=cfg.logo;document.getElementById('pv-bank').textContent=cfg.label;
+    ['c-num','c-name','c-exp','c-cvv'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('pv-num').textContent='•••• •••• •••• ••••';document.getElementById('pv-name').textContent='اسمك هنا';document.getElementById('pv-exp').textContent='MM/YY';
+  } else if(cfg.type==='wallet'){
+    document.getElementById('ps2w').style.display='';document.getElementById('wlt-logo').innerHTML=`<div style="display:inline-block;background:${cfg.color};color:#fff;padding:6px 18px;border-radius:7px;font-weight:900;font-size:14px">${cfg.logo}</div><div style="font-size:12px;color:var(--tm);margin-top:4px">الدفع عبر ${cfg.label}</div>`;
+    document.getElementById('w-ph').value='';document.getElementById('w-otp').value='';
+    PS.otpSent=false;const btn=document.getElementById('otp-btn');btn.textContent='إرسال OTP';btn.disabled=false;
+  } else {
+    document.getElementById('ps2b').style.display='';document.getElementById('bnk-logo').innerHTML=`<div style="display:inline-block;background:${cfg.color};color:#fff;padding:6px 18px;border-radius:7px;font-weight:900;font-size:14px">${cfg.label}</div>`;
+    document.getElementById('bnk-acc').textContent=cfg.account;document.getElementById('bnk-br').textContent=cfg.branch;
+    document.getElementById('b-ref').value='';document.getElementById('b-sndr').value='';
+  }
+}
+function pyBack(){
+  ['ps2c','ps2w','ps2b'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('ps1').style.display='';
+  document.getElementById('py-submit').style.display='none';document.getElementById('py-sub').textContent='اختر طريقة الدفع';
+  PS.method=null;document.querySelectorAll('.pmc').forEach(c=>c.classList.remove('sel'));
+}
+function fmtCard(inp){let v=inp.value.replace(/\D/g,'').slice(0,16);inp.value=v.replace(/(.{4})/g,'$1 ').trim();document.getElementById('pv-num').textContent=v?v.replace(/(.{4})/g,'$1 ').trim():'•••• •••• •••• ••••';}
+function fmtExp(inp){let v=inp.value.replace(/\D/g,'').slice(0,4);if(v.length>=3)v=v.slice(0,2)+'/'+v.slice(2);inp.value=v;document.getElementById('pv-exp').textContent=v||'MM/YY';}
+function sendOTP(){
+  const ph=document.getElementById('w-ph').value.trim();if(!ph||ph.length<10){toast('أدخل رقم الهاتف','err');return;}
+  PS.otpCode=String(Math.floor(100000+Math.random()*900000));PS.otpSent=true;
+  const btn=document.getElementById('otp-btn');btn.textContent='تم ✓';btn.disabled=true;
+  toast(`📱 رمز OTP (محاكاة): ${PS.otpCode}`);
+  let s=30;const iv=setInterval(()=>{s--;btn.textContent=`إعادة (${s}s)`;if(s<=0){clearInterval(iv);btn.textContent='إرسال OTP';btn.disabled=false;}},1000);
+}
+function valPay(){
+  const cfg=PMC[PS.method];if(!cfg)return false;
+  if(cfg.type==='card'){
+    const num=document.getElementById('c-num').value.replace(/\s/g,''),name=document.getElementById('c-name').value.trim(),exp=document.getElementById('c-exp').value.trim(),cvv=document.getElementById('c-cvv').value.trim();
+    if(num.length<16){toast('رقم البطاقة غير صحيح','err');return false;}if(!name){toast('أدخل اسم حامل البطاقة','err');return false;}
+    if(exp.length<5){toast('أدخل تاريخ الانتهاء','err');return false;}
+    const[mm,yy]=exp.split('/');if(new Date(2000+parseInt(yy),parseInt(mm)-1)<new Date()){toast('البطاقة منتهية الصلاحية','err');return false;}
+    if(cvv.length<3){toast('أدخل رمز CVV','err');return false;}return true;
+  }
+  if(cfg.type==='wallet'){
+    if(!document.getElementById('w-ph').value.trim()||document.getElementById('w-ph').value.trim().length<10){toast('أدخل رقم الهاتف','err');return false;}
+    if(!PS.otpSent){toast('أرسل OTP أولاً','err');return false;}
+    if(document.getElementById('w-otp').value.trim()!==PS.otpCode){toast('رمز OTP خاطئ','err');return false;}return true;
+  }
+  if(cfg.type==='bank'){
+    if(!document.getElementById('b-ref').value.trim()){toast('أدخل رقم عملية التحويل','err');return false;}
+    if(!document.getElementById('b-sndr').value.trim()){toast('أدخل اسم المحول','err');return false;}return true;
+  }
+  return false;
+}
+function submitPay(){
+  if(!valPay())return;const cfg=PMC[PS.method];
+  ['ps2c','ps2w','ps2b'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('ps3').style.display='';document.getElementById('py-footer').style.display='none';
+  let pct=0;const bar=document.getElementById('py-prog'),txt=document.getElementById('py-pt');
+  const steps=['جارٍ الاتصال...','التحقق...','معالجة الدفع...','تأكيد...'];
+  const iv=setInterval(()=>{
+    pct+=Math.random()*18+5;if(pct>100)pct=100;
+    bar.style.width=pct+'%';txt.textContent=N(Math.round(pct))+'% — '+(steps[Math.floor(pct/28)]||steps[3]);
+    if(pct>=100){clearInterval(iv);setTimeout(()=>{if(Math.random()>0.08)payOK(cfg);else payFail();},600);}
+  },220);
+}
+function payOK(cfg){
+  const s=S.subscribers.find(x=>x.id===PS.subId);if(!s)return;
+  const txId='TXN'+Date.now().toString().slice(-10);
+  const r={id:gid(),number:S.recCtr++,subId:s.id,subscriberName:s.name,subscriberPhone:s.phone,amount:PS.amount,month:cM(),accountant:'دفع إلكتروني',payMethod:cfg.label,notes:'دفع إلكتروني عبر '+cfg.label,date:td(),time:new Date().toLocaleTimeString('ar-IQ'),txId};
+  S.receipts.push(r);PS.lastRecId=r.id;addN(`✅ دفع إلكتروني: ${s.name} — ${N(PS.amount)} د عبر ${cfg.label}`);logA('دفع إلكتروني',`${s.name} دفع ${N(PS.amount)} د عبر ${cfg.label}`);save();rDash();
+  document.getElementById('ps3').style.display='none';document.getElementById('ps4').style.display='';
+  document.getElementById('py-det').innerHTML=`<div style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--tm)">رقم العملية</span><strong style="font-family:monospace;color:var(--pr)">${txId}</strong></div><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--tm)">المبلغ</span><strong style="color:var(--pr)">${N(PS.amount)} دينار</strong></div><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--tm)">الطريقة</span><strong>${cfg.label}</strong></div><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--tm)">الوصل</span><strong>#${N(r.number)}</strong></div><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--tm)">التاريخ</span><strong>${r.date}</strong></div></div>`;
+  document.getElementById('py-vrec').onclick=()=>{cm('m-payment');viewRec(PS.lastRecId);};
+  document.getElementById('py-wa').onclick=()=>{window.open(`https://wa.me/964${s.phone.replace(/^0/,'')}?text=${encodeURIComponent(`✅ تأكيد الدفع\n——\nالعملية: ${txId}\n${s.name}\n${N(PS.amount)} دينار\n${cfg.label}\nوصل #${r.number}\n${r.date}\n——\nشكراً 🙏`)}`,'_blank');};
+  toast('✅ تم الدفع بنجاح!');
+}
+function payFail(){
+  document.getElementById('ps3').style.display='none';document.getElementById('ps5').style.display='';
+  document.getElementById('py-fail').textContent=['رصيد غير كافٍ.','رُفضت من البنك.','انتهت مهلة الاتصال.','بيانات غير صحيحة.'][Math.floor(Math.random()*4)];
+}
+function pyRetry(){document.getElementById('ps5').style.display='none';document.getElementById('py-footer').style.display='';if(PS.method)selPM(PS.method);}
+
+// ===== INIT =====
+load();
+document.getElementById('far').classList.toggle('active',NF==='ar');
+document.getElementById('fen').classList.toggle('active',NF==='en');
+document.getElementById('exp-fm')&&(document.getElementById('exp-fm').value=cM());
+rDash();lSettings();
+// Sync theme radio on load
+const savedMode = localStorage.getItem('DK-mode')||'light';
+const trEl = document.getElementById('opt-'+savedMode);
+if(trEl) trEl.checked = true;
+const nrEl = document.getElementById('opt-num-'+(NF||'ar'));
+if(nrEl) nrEl.checked = true;
+
+// ===== SWIPE GESTURE DETECTOR =====
+(function(){
+  let startX=0, startY=0, startTime=0;
+  const content = document.querySelector('.content') || document.body;
+
+  content.addEventListener('touchstart', e=>{
+    const t=e.touches[0];
+    startX=t.clientX; startY=t.clientY; startTime=Date.now();
+  }, {passive:true});
+
+  content.addEventListener('touchend', e=>{
+    const t=e.changedTouches[0];
+    const dx=t.clientX-startX, dy=t.clientY-startY;
+    const dt=Date.now()-startTime;
+    const absDx=Math.abs(dx), absDy=Math.abs(dy);
+
+    // Must be: horizontal swipe, fast enough, long enough, not vertical scroll
+    if(dt>400 || absDx<60 || absDy>absDx*0.8) return;
+
+    // Don't swipe when modal is open or menu is open
+    if(document.querySelector('.mo.open')) return;
+    if(document.getElementById('sidebar').classList.contains('open')){ closeMenu(); return; }
+
+    if(dx > 0){
+      // Swipe RIGHT = go back
+      if(pageHistory.length>0){
+        goBack();
+      }
+    } else {
+      // Swipe LEFT = show menu hint or do nothing
+      showSwipeHint('اسحب يميناً للرجوع');
+    }
+  }, {passive:true});
+
+  // Mouse/trackpad swipe for desktop testing
+  let mouseStart=0, mouseDown=false;
+  content.addEventListener('mousedown', e=>{ mouseStart=e.clientX; mouseDown=true; });
+  content.addEventListener('mouseup', e=>{
+    if(!mouseDown) return; mouseDown=false;
+    const dx=e.clientX-mouseStart;
+    if(Math.abs(dx)>80 && dx>0 && pageHistory.length>0) goBack();
+  });
+})();
+console.log('✅ نظام مولدتي v4 — جاهز');
+</script>
+
+<script>
+// ===== PWA SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('✅ SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ===== INSTALL PROMPT =====
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#0f2d1e,#1a6b3c);color:#fff;border-radius:16px;padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:360px;width:90%;border:1px solid rgba(255,215,0,.4);animation:slideUp .4s ease">
+      <img src="icon-72x72.png" style="width:48px;height:48px;border-radius:10px;border:2px solid rgba(255,215,0,.5)">
+      <div style="flex:1">
+        <div style="font-family:Cairo,sans-serif;font-weight:800;font-size:14px">ثبّت نظام مولدتي</div>
+        <div style="font-family:Cairo,sans-serif;font-size:11px;opacity:.8;margin-top:2px">يعمل بدون إنترنت على هاتفك</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button onclick="installPWA()" style="background:rgba(255,215,0,.9);color:#1a1500;border:none;border-radius:8px;padding:6px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:12px;cursor:pointer">تثبيت</button>
+        <button onclick="document.getElementById('install-banner').remove()" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-family:Cairo,sans-serif;font-size:11px;cursor:pointer">لاحقاً</button>
+      </div>
+    </div>`;
+  document.body.appendChild(banner);
+  setTimeout(() => { if(document.getElementById('install-banner')) document.getElementById('install-banner').remove(); }, 12000);
+}
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') toast('✅ تم تثبيت التطبيق!', 'ok');
+    deferredPrompt = null;
+    const b = document.getElementById('install-banner');
+    if (b) b.remove();
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('🎉 تم تثبيت نظام مولدتي بنجاح!', 'ok');
+});
+
+// iOS detection - show manual instructions
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isInStandaloneMode = window.navigator.standalone;
+if (isIOS && !isInStandaloneMode) {
+  setTimeout(() => {
+    const iosBanner = document.createElement('div');
+    iosBanner.innerHTML = `
+      <div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#0f2d1e,#1a6b3c);color:#fff;border-radius:16px;padding:16px 20px;max-width:320px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.4);border:1px solid rgba(255,215,0,.4);font-family:Cairo,sans-serif;text-align:center">
+        <img src="icon-72x72.png" style="width:44px;height:44px;border-radius:10px;margin-bottom:8px">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px">ثبّت التطبيق على iPhone</div>
+        <div style="font-size:11px;opacity:.85;line-height:1.6">اضغط على <strong>⬆️ مشاركة</strong> ثم <strong>"إضافة للشاشة الرئيسية"</strong></div>
+        <button onclick="this.parentElement.parentElement.remove()" style="margin-top:10px;background:rgba(255,215,0,.2);border:1px solid rgba(255,215,0,.5);color:#fff;border-radius:8px;padding:5px 16px;cursor:pointer;font-family:Cairo,sans-serif;font-size:12px">حسناً</button>
+      </div>`;
+    document.body.appendChild(iosBanner);
+    setTimeout(() => iosBanner.remove(), 15000);
+  }, 3000);
+}
+</script>
+<div class="swipe-hint" id="swipe-hint-el"></div>
+</body>
+</html>
